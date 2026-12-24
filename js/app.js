@@ -1,0 +1,1183 @@
+import {
+  ENGLISH_ALPHABET_VOCAB,
+  ENGLISH_TOPICS,
+  CHINESE_CHARS,
+  CHINESE_DEC_CHARS,
+  CHINESE_NOV_CHARS,
+  CHINESE_OCT_CHARS,
+  NUMBERS_1_TO_5,
+  SHAPES,
+  COLOURS,
+  MATH_CONCEPTS_QUIZ,
+  MANDARIN_VOCAB_SETS,
+  MANDARIN_UNITS,
+  SONGS_AND_RHYMES,
+  OFFICIAL_REVISION_VIDEOS,
+  OFFICIAL_YORK_QUIZZES,
+  OFFICIAL_DEC_CHINESE_QUIZZES,
+  OFFICIAL_NOV_CHINESE_QUIZZES,
+  OFFICIAL_OCT_CHINESE_QUIZZES,
+  COMMON_KNOWLEDGE_UNITS,
+} from './data.js';
+import {
+  initSpeech,
+  speak,
+  playChime,
+  launchConfetti,
+  getVoicesState,
+  setVoiceByURI,
+  setSpeechRate,
+} from './speech.js';
+
+const mainEl = document.getElementById('main-content');
+const btnHome = document.getElementById('btn-home');
+const starCountEl = document.getElementById('star-count');
+const celebrationOverlay = document.getElementById('celebration-overlay');
+const celebrationTitle = document.getElementById('celebration-title');
+const celebrationMsg = document.getElementById('celebration-msg');
+const zoomOverlay = document.getElementById('card-zoom-overlay');
+const zoomVisual = document.getElementById('zoom-visual');
+const zoomTitle = document.getElementById('zoom-title');
+const zoomSub = document.getElementById('zoom-sub');
+const zoomActions = document.getElementById('zoom-actions');
+
+let zoomAutoTimer = null;
+
+function closeZoomCard() {
+  if (zoomAutoTimer) {
+    clearTimeout(zoomAutoTimer);
+    zoomAutoTimer = null;
+  }
+  zoomOverlay.classList.add('hidden');
+}
+
+function speakWithAutoShrink(text, lang) {
+  if (zoomAutoTimer) {
+    clearTimeout(zoomAutoTimer);
+    zoomAutoTimer = null;
+  }
+  speak(text, lang, () => {
+    if (!zoomOverlay.classList.contains('hidden')) {
+      zoomAutoTimer = setTimeout(closeZoomCard, 1500);
+    }
+  });
+}
+
+function openZoomCard({ visualHtml, title, sub = '', buttons = [], defaultText, defaultLang }) {
+  zoomVisual.innerHTML = visualHtml;
+  zoomTitle.textContent = title;
+  zoomSub.textContent = sub;
+  zoomActions.innerHTML = buttons
+    .map(
+      (b, idx) =>
+        `<button class="lang-chip ${b.chipClass}" data-zoom-btn="${idx}">${b.label}</button>`
+    )
+    .join('');
+
+  zoomActions.querySelectorAll('[data-zoom-btn]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const b = buttons[Number(btn.dataset.zoomBtn)];
+      speakWithAutoShrink(b.say, b.lang);
+    });
+  });
+
+  zoomOverlay.classList.remove('hidden');
+  speakWithAutoShrink(defaultText, defaultLang);
+}
+
+document.getElementById('btn-zoom-close').addEventListener('click', (e) => {
+  e.stopPropagation();
+  closeZoomCard();
+});
+zoomOverlay.addEventListener('click', (e) => {
+  if (e.target === zoomOverlay) closeZoomCard();
+});
+
+let stars = Number(localStorage.getItem('jasper_k1_stars') || 0);
+starCountEl.textContent = stars;
+
+function addStars(n = 1) {
+  stars += n;
+  localStorage.setItem('jasper_k1_stars', String(stars));
+  starCountEl.textContent = stars;
+}
+
+function showCelebration(title, msg) {
+  celebrationTitle.textContent = title;
+  celebrationMsg.textContent = msg;
+  celebrationOverlay.classList.remove('hidden');
+  playChime('success');
+  launchConfetti();
+}
+
+document.getElementById('btn-celebration-close').addEventListener('click', () => {
+  celebrationOverlay.classList.add('hidden');
+});
+
+// Modals
+function setupModals() {
+  document.getElementById('btn-voice-settings').addEventListener('click', () => {
+    document.getElementById('modal-voice').classList.remove('hidden');
+  });
+  document.getElementById('btn-schedule').addEventListener('click', () => {
+    document.getElementById('modal-schedule').classList.remove('hidden');
+  });
+  document.querySelectorAll('[data-close]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.getElementById(btn.dataset.close).classList.add('hidden');
+    });
+  });
+  document.querySelectorAll('.modal-backdrop').forEach((bg) => {
+    bg.addEventListener('click', (e) => {
+      if (e.target === bg) bg.classList.add('hidden');
+    });
+  });
+
+  // Rate slider
+  const rangeRate = document.getElementById('range-rate');
+  const rateVal = document.getElementById('rate-value');
+  rangeRate.addEventListener('input', () => {
+    rateVal.textContent = rangeRate.value;
+    setSpeechRate(rangeRate.value);
+  });
+
+  // Test buttons
+  document.getElementById('test-voice-en').addEventListener('click', () => {
+    speak('Hello Jasper! Let us learn English together!', 'en');
+  });
+  document.getElementById('test-voice-yue').addEventListener('click', () => {
+    speak('哈囉 Jasper！我哋一齊溫習啦！', 'yue');
+  });
+  document.getElementById('test-voice-cmn').addEventListener('click', () => {
+    speak('你好 Jasper！早上好，我们一起来学习吧！', 'cmn');
+  });
+}
+
+function populateVoiceSelectors(voices, selected) {
+  const configs = [
+    { id: 'select-voice-en', key: 'en', filter: (v) => /^en/i.test(v.lang) },
+    { id: 'select-voice-yue', key: 'yue', filter: (v) => /zh[-_]HK|yue|Cantonese/i.test(v.lang + v.name) },
+    { id: 'select-voice-cmn', key: 'cmn', filter: (v) => /zh[-_](CN|TW)|cmn|Mandarin/i.test(v.lang + v.name) },
+  ];
+
+  configs.forEach(({ id, key, filter }) => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const filtered = voices.filter(filter);
+    const list = filtered.length ? filtered : voices;
+    sel.innerHTML = list
+      .map(
+        (v) =>
+          `<option value="${v.voiceURI}" ${selected[key]?.voiceURI === v.voiceURI ? 'selected' : ''}>${v.name} (${v.lang})</option>`
+      )
+      .join('');
+    sel.onchange = () => setVoiceByURI(key, sel.value);
+  });
+}
+
+// Navigation
+function navigate(view) {
+  window.speechSynthesis?.cancel();
+  btnHome.classList.toggle('hidden', view === 'home');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  switch (view) {
+    case 'home':
+      renderHome();
+      break;
+    case 'english':
+      renderEnglish();
+      break;
+    case 'chinese':
+      renderChinese();
+      break;
+    case 'numbers-shapes':
+      renderNumbersShapes();
+      break;
+    case 'math-concepts':
+      renderMathConcepts();
+      break;
+    case 'mandarin':
+      renderMandarin();
+      break;
+    case 'songs':
+      renderSongs();
+      break;
+    case 'knowledge':
+      renderKnowledge();
+      break;
+    case 'school-links':
+      renderSchoolLinks();
+      break;
+    default:
+      renderHome();
+  }
+}
+
+btnHome.addEventListener('click', () => navigate('home'));
+
+// ==================== HOME VIEW ====================
+function renderHome() {
+  mainEl.innerHTML = `
+    <section class="hero-banner">
+      <div class="hero-text">
+        <h2>哈囉 Jasper！準備好溫習未呀？ 🌟</h2>
+        <p>揀一個遊戲或者生字卡，撳落去就會發聲㗎啦！</p>
+      </div>
+      <div class="hero-quick-lang">
+        <button class="btn-3d btn-blue btn-sm" id="hero-en">🇬🇧 Hello!</button>
+        <button class="btn-3d btn-orange btn-sm" id="hero-yue">🇭🇰 你好！</button>
+        <button class="btn-3d btn-pink btn-sm" id="hero-cmn">🇨🇳 早上好！</button>
+      </div>
+    </section>
+
+    <section class="module-grid">
+      <div class="module-card bg-blue" data-nav="english">
+        <div class="card-emoji">🔤</div>
+        <h3>English A–N</h3>
+        <p>14個英文字母同生字卡 + 聽音遊戲</p>
+        <span class="card-tag">1月11日評估</span>
+      </div>
+
+      <div class="module-card bg-orange" data-nav="chinese">
+        <div class="card-emoji">🀄</div>
+        <h3>中文認讀</h3>
+        <p>23個評估字 + 10–12月單元認字</p>
+        <span class="card-tag">1月7日評估</span>
+      </div>
+
+      <div class="module-card bg-green" data-nav="numbers-shapes">
+        <div class="card-emoji">🔢</div>
+        <h3>數字・形狀・顏色</h3>
+        <p>1–5 中英文數數、4種形狀、5種顏色</p>
+        <span class="card-tag">1月12 & 14日</span>
+      </div>
+
+      <div class="module-card bg-purple" data-nav="math-concepts">
+        <div class="card-emoji">🧠</div>
+        <h3>數學概念小遊戲</h3>
+        <p>冷熱、大小、長短、高矮、厚薄、上下、內外</p>
+        <span class="card-tag">1月13日評估</span>
+      </div>
+
+      <div class="module-card bg-pink" data-nav="mandarin">
+        <div class="card-emoji">🗣️</div>
+        <h3>普通話會話</h3>
+        <p>《來說普通話》3組詞彙與單元</p>
+        <span class="card-tag">1月7日開始</span>
+      </div>
+
+      <div class="module-card bg-teal" data-nav="songs">
+        <div class="card-emoji">🎵</div>
+        <h3>兒歌與影片區</h3>
+        <p>Nursery Rhymes、普通話兒歌、音樂</p>
+        <span class="card-tag">13首歌曲</span>
+      </div>
+
+      <div class="module-card bg-red" data-nav="knowledge">
+        <div class="card-emoji">🌍</div>
+        <h3>常識小百科</h3>
+        <p>9個常識單元故事與發聲</p>
+        <span class="card-tag">1月8日評估</span>
+      </div>
+
+      <div class="module-card bg-blue" data-nav="school-links">
+        <div class="card-emoji">🏫</div>
+        <h3>學校官方溫習連結</h3>
+        <p>York 12/11–12/18 評估影片與網上練習</p>
+        <span class="card-tag">15個官方資源</span>
+      </div>
+    </section>
+  `;
+
+  document.getElementById('hero-en').onclick = () => speak('Hello Jasper! Are you ready to play and learn?', 'en');
+  document.getElementById('hero-yue').onclick = () => speak('哈囉 Jasper！我哋一齊開心溫習啦！', 'yue');
+  document.getElementById('hero-cmn').onclick = () => speak('你好 Jasper！早上好，我们一起学习吧！', 'cmn');
+
+  document.querySelectorAll('[data-nav]').forEach((card) => {
+    card.addEventListener('click', () => {
+      playChime('pop');
+      navigate(card.dataset.nav);
+    });
+  });
+}
+
+// ==================== 1. ENGLISH A-N ====================
+function renderEnglish() {
+  let mode = 'cards';
+
+  function draw() {
+    mainEl.innerHTML = `
+      <div class="section-header">
+        <h2 class="section-title">🔤 English 溫習 (A–N 與主題生字)</h2>
+        <div class="tab-group">
+          <button class="tab-btn ${mode === 'cards' ? 'active' : ''}" id="tab-en-cards">📖 A–N 生字卡</button>
+          <button class="tab-btn ${mode === 'topics' ? 'active' : ''}" id="tab-en-topics">🐾 動物/食物/身體</button>
+          <button class="tab-btn ${mode === 'quiz' ? 'active' : ''}" id="tab-en-quiz">🎮 聽音搵圖 (12題)</button>
+        </div>
+      </div>
+      <div id="en-body"></div>
+    `;
+    document.getElementById('tab-en-cards').onclick = () => { mode = 'cards'; draw(); };
+    document.getElementById('tab-en-topics').onclick = () => { mode = 'topics'; draw(); };
+    document.getElementById('tab-en-quiz').onclick = () => { mode = 'quiz'; draw(); };
+
+    const body = document.getElementById('en-body');
+    if (mode === 'topics') {
+      body.innerHTML = ENGLISH_TOPICS.map(
+        (grp, gIdx) => `
+        <h3 style="margin:18px 0 10px">${grp.topic}</h3>
+        <div class="cards-grid">
+          ${grp.items
+            .map(
+              (item, iIdx) => `
+            <div class="study-card en-topic-card" data-g="${gIdx}" data-i="${iIdx}">
+              <div class="card-visual">${item.emoji}</div>
+              <div class="card-main-text">${item.word}</div>
+              <div class="card-sub-text">${item.yue}</div>
+              <div class="lang-btn-row">
+                <button class="lang-chip chip-en" data-say="${item.word}" data-lang="en">🔊 EN</button>
+                <button class="lang-chip chip-yue" data-say="${item.yue}" data-lang="yue">粵</button>
+                <button class="lang-chip chip-cmn" data-say="${item.cmn}" data-lang="cmn">普</button>
+              </div>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      `
+      ).join('');
+
+      body.querySelectorAll('.en-topic-card').forEach((card) => {
+        card.addEventListener('click', (e) => {
+          const chip = e.target.closest('.lang-chip');
+          const item = ENGLISH_TOPICS[Number(card.dataset.g)].items[Number(card.dataset.i)];
+          openZoomCard({
+            visualHtml: item.emoji,
+            title: item.word,
+            sub: item.yue,
+            defaultText: chip ? chip.dataset.say : item.word,
+            defaultLang: chip ? chip.dataset.lang : 'en',
+            buttons: [
+              { label: '🔊 EN', say: item.word, lang: 'en', chipClass: 'chip-en' },
+              { label: '粵', say: item.yue, lang: 'yue', chipClass: 'chip-yue' },
+              { label: '普', say: item.cmn, lang: 'cmn', chipClass: 'chip-cmn' },
+            ],
+          });
+        });
+      });
+      return;
+    }
+
+    if (mode === 'cards') {
+      body.innerHTML = `
+        <div class="cards-grid">
+          ${ENGLISH_ALPHABET_VOCAB.map(
+            (item, i) => `
+            <div class="study-card" data-idx="${i}">
+              <div class="card-visual">${item.emoji}</div>
+              <div class="card-main-text">${item.letter} · ${item.word}</div>
+              <div class="card-sub-text">${item.yue}</div>
+              <div class="lang-btn-row">
+                <button class="lang-chip chip-en" data-say="${item.letter[0]}, ${item.word}" data-lang="en">🔊 EN</button>
+                <button class="lang-chip chip-yue" data-say="${item.yue}" data-lang="yue">粵</button>
+                <button class="lang-chip chip-cmn" data-say="${item.cmn}" data-lang="cmn">普</button>
+              </div>
+            </div>
+          `
+          ).join('')}
+        </div>
+      `;
+
+      body.querySelectorAll('.study-card').forEach((card) => {
+        card.addEventListener('click', (e) => {
+          const chip = e.target.closest('.lang-chip');
+          const idx = Number(card.dataset.idx);
+          const item = ENGLISH_ALPHABET_VOCAB[idx];
+
+          const sayText = chip ? chip.dataset.say : `${item.letter[0]}, ${item.word}`;
+          const sayLang = chip ? chip.dataset.lang : 'en';
+          openZoomCard({
+            visualHtml: item.emoji,
+            title: `${item.letter} · ${item.word}`,
+            sub: item.yue,
+            defaultText: sayText,
+            defaultLang: sayLang,
+            buttons: [
+              { label: '🔊 EN', say: `${item.letter[0]}, ${item.word}`, lang: 'en', chipClass: 'chip-en' },
+              { label: '粵', say: item.yue, lang: 'yue', chipClass: 'chip-yue' },
+              { label: '普', say: item.cmn, lang: 'cmn', chipClass: 'chip-cmn' },
+            ],
+          });
+        });
+      });
+    } else {
+      runListenQuiz(body, {
+        items: ENGLISH_ALPHABET_VOCAB,
+        total: 12,
+        promptFn: (target) => `Listen and tap: "${target.word}"`,
+        speakFn: (target) => speak(`Find ${target.word}! ${target.word}`, 'en'),
+        optionVisualFn: (opt) => `<span style="font-size:3.5rem">${opt.emoji}</span><div style="font-weight:700">${opt.word}</div>`,
+      });
+    }
+  }
+  draw();
+}
+
+// ==================== 2. CHINESE 23 CHARS + OCT/NOV/DEC UNITS ====================
+function renderChinese() {
+  let mode = 'cards';
+
+  function draw() {
+    mainEl.innerHTML = `
+      <div class="section-header">
+        <h2 class="section-title">🀄 中文認讀 (評估23字 + 10–12月生字)</h2>
+        <div class="tab-group">
+          <button class="tab-btn ${mode === 'cards' ? 'active' : ''}" id="tab-zh-cards">📖 評估23字</button>
+          <button class="tab-btn ${mode === 'oct' ? 'active' : ''}" id="tab-zh-oct">🎃 10月單元一・二 (15字)</button>
+          <button class="tab-btn ${mode === 'nov' ? 'active' : ''}" id="tab-zh-nov">🍂 11月單元二・三 (14字)</button>
+          <button class="tab-btn ${mode === 'dec' ? 'active' : ''}" id="tab-zh-dec">📅 12月單元四 (10字)</button>
+          <button class="tab-btn ${mode === 'quiz' ? 'active' : ''}" id="tab-zh-quiz">🎮 聽音搵字 (12題)</button>
+        </div>
+      </div>
+      <div id="zh-body"></div>
+    `;
+    document.getElementById('tab-zh-cards').onclick = () => { mode = 'cards'; draw(); };
+    document.getElementById('tab-zh-oct').onclick = () => { mode = 'oct'; draw(); };
+    document.getElementById('tab-zh-nov').onclick = () => { mode = 'nov'; draw(); };
+    document.getElementById('tab-zh-dec').onclick = () => { mode = 'dec'; draw(); };
+    document.getElementById('tab-zh-quiz').onclick = () => { mode = 'quiz'; draw(); };
+
+    const body = document.getElementById('zh-body');
+    if (mode === 'cards' || mode === 'oct' || mode === 'nov' || mode === 'dec') {
+      const list =
+        mode === 'dec'
+          ? CHINESE_DEC_CHARS
+          : mode === 'nov'
+          ? CHINESE_NOV_CHARS
+          : mode === 'oct'
+          ? CHINESE_OCT_CHARS
+          : CHINESE_CHARS;
+      body.innerHTML = `
+        <div class="cards-grid">
+          ${list
+            .map(
+              (item, i) => `
+            <div class="study-card" data-idx="${i}">
+              <div class="card-visual">${item.emoji}</div>
+              <div class="char-big">${item.char}</div>
+              <div class="card-sub-text">${item.wordYue}</div>
+              <div class="lang-btn-row">
+                <button class="lang-chip chip-yue" data-say="${item.char}，${item.wordYue}" data-lang="yue">🔊 廣東話</button>
+                <button class="lang-chip chip-cmn" data-say="${item.char}，${item.wordCmn}" data-lang="cmn">普通話</button>
+              </div>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+
+      body.querySelectorAll('.study-card').forEach((card) => {
+        card.addEventListener('click', (e) => {
+          const chip = e.target.closest('.lang-chip');
+          const item = list[Number(card.dataset.idx)];
+          const sayText = chip ? chip.dataset.say : `${item.char}，${item.wordYue}`;
+          const sayLang = chip ? chip.dataset.lang : 'yue';
+          openZoomCard({
+            visualHtml: `<span class="char-big">${item.char}</span><span style="margin-left:16px">${item.emoji}</span>`,
+            title: item.wordYue,
+            sub: `普通話：${item.wordCmn}`,
+            defaultText: sayText,
+            defaultLang: sayLang,
+            buttons: [
+              { label: '🔊 廣東話', say: `${item.char}，${item.wordYue}`, lang: 'yue', chipClass: 'chip-yue' },
+              { label: '🔊 普通話', say: `${item.char}，${item.wordCmn}`, lang: 'cmn', chipClass: 'chip-cmn' },
+            ],
+          });
+        });
+      });
+    } else {
+      runListenQuiz(body, {
+        items: [
+          ...CHINESE_CHARS,
+          ...CHINESE_DEC_CHARS,
+          ...CHINESE_NOV_CHARS.slice(0, 8),
+          ...CHINESE_OCT_CHARS.slice(0, 6),
+        ],
+        total: 12,
+        promptFn: (target) => `邊一個係「${target.char}」字呀？`,
+        speakFn: (target) => speak(`邊一個係 ${target.char} 字呀？${target.wordYue} 嘅 ${target.char}`, 'yue'),
+        optionVisualFn: (opt) => `<div class="char-big">${opt.char}</div><div style="font-size:1.8rem">${opt.emoji}</div>`,
+      });
+    }
+  }
+  draw();
+}
+
+// ==================== 3. NUMBERS, SHAPES & COLOURS ====================
+function renderNumbersShapes() {
+  let mode = 'cards';
+
+  function draw() {
+    mainEl.innerHTML = `
+      <div class="section-header">
+        <h2 class="section-title">🔢 數字・形狀・顏色</h2>
+        <div class="tab-group">
+          <button class="tab-btn ${mode === 'cards' ? 'active' : ''}" id="tab-ns-cards">📖 溫習卡</button>
+          <button class="tab-btn ${mode === 'quiz' ? 'active' : ''}" id="tab-ns-quiz">🎮 聽音搵圖遊戲 (10題)</button>
+        </div>
+      </div>
+      <div id="ns-body"></div>
+    `;
+    document.getElementById('tab-ns-cards').onclick = () => { mode = 'cards'; draw(); };
+    document.getElementById('tab-ns-quiz').onclick = () => { mode = 'quiz'; draw(); };
+
+    const body = document.getElementById('ns-body');
+    if (mode === 'quiz') {
+      const combined = [
+        ...NUMBERS_1_TO_5.map((n) => ({
+          label: `${n.num} (${n.en})`,
+          say: n.en,
+          lang: 'en',
+          visual: `<div style="font-size:2.8rem">${n.num}</div><div style="font-size:1.8rem">${n.emoji}</div>`,
+        })),
+        ...SHAPES.map((s) => ({
+          label: `${s.en} ${s.yue}`,
+          say: s.en,
+          lang: 'en',
+          visual: s.svg,
+        })),
+        ...COLOURS.map((c) => ({
+          label: `${c.en} ${c.yue}`,
+          say: c.en,
+          lang: 'en',
+          visual: `<div class="color-bubble" style="background:${c.hex}"></div>`,
+        })),
+      ];
+      runListenQuiz(body, {
+        items: combined,
+        total: 10,
+        promptFn: (t) => `Listen and find: "${t.label}"`,
+        speakFn: (t) => speak(t.say, t.lang),
+        optionVisualFn: (opt) => `${opt.visual}<div style="font-weight:700">${opt.label}</div>`,
+      });
+      return;
+    }
+
+    body.innerHTML = `
+      <h3 style="margin:12px 0">1️⃣ 數數 1 – 5 (Counting)</h3>
+    <div class="cards-grid" style="margin-bottom:28px">
+      ${NUMBERS_1_TO_5.map(
+        (n, idx) => `
+        <div class="study-card" data-ns-type="num" data-ns-idx="${idx}">
+          <div class="card-visual" style="font-size:2rem">${n.emoji}</div>
+          <div class="char-big" style="font-size:3rem">${n.num}</div>
+          <div class="card-sub-text">${n.en} / ${n.zh}</div>
+          <div class="lang-btn-row">
+            <button class="lang-chip chip-en" data-say="${n.en}" data-lang="en">EN</button>
+            <button class="lang-chip chip-yue" data-say="${n.zh}" data-lang="yue">粵</button>
+            <button class="lang-chip chip-cmn" data-say="${n.zh}" data-lang="cmn">普</button>
+          </div>
+        </div>
+      `
+      ).join('')}
+    </div>
+
+    <h3 style="margin:12px 0">🔺 形狀 (Shapes)</h3>
+    <div class="cards-grid" style="margin-bottom:28px">
+      ${SHAPES.map(
+        (s, idx) => `
+        <div class="study-card" data-ns-type="shape" data-ns-idx="${idx}">
+          <div class="card-visual">${s.svg}</div>
+          <div class="card-main-text">${s.en}</div>
+          <div class="card-sub-text">${s.yue}</div>
+          <div class="lang-btn-row">
+            <button class="lang-chip chip-en" data-say="${s.en}" data-lang="en">EN</button>
+            <button class="lang-chip chip-yue" data-say="${s.yue}" data-lang="yue">粵</button>
+            <button class="lang-chip chip-cmn" data-say="${s.cmn}" data-lang="cmn">普</button>
+          </div>
+        </div>
+      `
+      ).join('')}
+    </div>
+
+    <h3 style="margin:12px 0">🎨 顏色 (Colours)</h3>
+    <div class="cards-grid">
+      ${COLOURS.map(
+        (c, idx) => `
+        <div class="study-card" data-ns-type="colour" data-ns-idx="${idx}">
+          <div class="card-visual"><div class="color-bubble" style="background:${c.hex}"></div></div>
+          <div class="card-main-text">${c.en}</div>
+          <div class="card-sub-text">${c.yue}</div>
+          <div class="lang-btn-row">
+            <button class="lang-chip chip-en" data-say="${c.en}" data-lang="en">EN</button>
+            <button class="lang-chip chip-yue" data-say="${c.yue}" data-lang="yue">粵</button>
+            <button class="lang-chip chip-cmn" data-say="${c.cmn}" data-lang="cmn">普</button>
+          </div>
+        </div>
+      `
+      ).join('')}
+    </div>
+  `;
+
+  mainEl.querySelectorAll('.study-card[data-ns-type]').forEach((card) => {
+    card.addEventListener('click', (e) => {
+      const chip = e.target.closest('.lang-chip');
+      const type = card.dataset.nsType;
+      const idx = Number(card.dataset.nsIdx);
+
+      if (type === 'num') {
+        const n = NUMBERS_1_TO_5[idx];
+        openZoomCard({
+          visualHtml: `<div style="font-size:3.8rem">${n.emoji}</div>`,
+          title: `${n.num} · ${n.en}`,
+          sub: n.zh,
+          defaultText: chip ? chip.dataset.say : n.en,
+          defaultLang: chip ? chip.dataset.lang : 'en',
+          buttons: [
+            { label: '🔊 EN', say: n.en, lang: 'en', chipClass: 'chip-en' },
+            { label: '粵', say: n.zh, lang: 'yue', chipClass: 'chip-yue' },
+            { label: '普', say: n.zh, lang: 'cmn', chipClass: 'chip-cmn' },
+          ],
+        });
+      } else if (type === 'shape') {
+        const s = SHAPES[idx];
+        openZoomCard({
+          visualHtml: s.svg,
+          title: s.en,
+          sub: s.yue,
+          defaultText: chip ? chip.dataset.say : s.en,
+          defaultLang: chip ? chip.dataset.lang : 'en',
+          buttons: [
+            { label: '🔊 EN', say: s.en, lang: 'en', chipClass: 'chip-en' },
+            { label: '粵', say: s.yue, lang: 'yue', chipClass: 'chip-yue' },
+            { label: '普', say: s.cmn, lang: 'cmn', chipClass: 'chip-cmn' },
+          ],
+        });
+      } else if (type === 'colour') {
+        const c = COLOURS[idx];
+        openZoomCard({
+          visualHtml: `<div class="color-bubble" style="background:${c.hex}"></div>`,
+          title: c.en,
+          sub: c.yue,
+          defaultText: chip ? chip.dataset.say : c.en,
+          defaultLang: chip ? chip.dataset.lang : 'en',
+          buttons: [
+            { label: '🔊 EN', say: c.en, lang: 'en', chipClass: 'chip-en' },
+            { label: '粵', say: c.yue, lang: 'yue', chipClass: 'chip-yue' },
+            { label: '普', say: c.cmn, lang: 'cmn', chipClass: 'chip-cmn' },
+          ],
+        });
+      }
+    });
+  });
+  }
+  draw();
+}
+
+// ==================== 4. MATH CONCEPTS 1-10 ====================
+function renderMathConcepts() {
+  let qIdx = 0;
+  let score = 0;
+
+  function drawQuestion() {
+    if (qIdx >= MATH_CONCEPTS_QUIZ.length) {
+      showCelebration('數學概念滿分！ 🏆', `Jasper 答啱咗 ${score} / ${MATH_CONCEPTS_QUIZ.length} 題呀！`);
+      qIdx = 0;
+      score = 0;
+      renderMathConcepts();
+      return;
+    }
+
+    const q = MATH_CONCEPTS_QUIZ[qIdx];
+    const pct = Math.round(((qIdx + 1) / MATH_CONCEPTS_QUIZ.length) * 100);
+
+    mainEl.innerHTML = `
+      <div class="section-header">
+        <h2 class="section-title">🧠 數學概念互動遊戲</h2>
+      </div>
+      <div class="quiz-box">
+        <div class="quiz-progress">
+          <span>第 ${qIdx + 1} / ${MATH_CONCEPTS_QUIZ.length} 題</span>
+          <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+          <span>⭐ ${score}</span>
+        </div>
+
+        <div style="color:var(--purple);font-weight:700;margin-bottom:8px">${q.title}</div>
+        <div class="quiz-prompt-row">
+          <p class="quiz-question">${q.questionYue}<br><small style="color:var(--text-muted);font-size:1rem">${q.questionEn}</small></p>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;margin-bottom:14px">
+          <button class="btn-3d btn-orange btn-sm" id="say-q-yue">🔊 廣東話讀題</button>
+          <button class="btn-3d btn-blue btn-sm" id="say-q-en">🔊 English</button>
+        </div>
+
+        <div class="quiz-options-grid">
+          ${q.options
+            .map(
+              (opt, idx) => `
+            <button class="quiz-option-btn" data-opt="${idx}">
+              ${opt.visual}
+              <strong style="font-size:1.1rem">${opt.label}</strong>
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+        <div class="quiz-feedback" id="math-feedback"></div>
+      </div>
+    `;
+
+    document.getElementById('say-q-yue').onclick = () => speak(q.questionYue, 'yue');
+    document.getElementById('say-q-en').onclick = () => speak(q.questionEn, 'en');
+
+    // Auto-read Cantonese prompt gently
+    speak(q.questionYue, 'yue');
+
+    let locked = false;
+    mainEl.querySelectorAll('.quiz-option-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (locked) return;
+        const opt = q.options[Number(btn.dataset.opt)];
+        const fb = document.getElementById('math-feedback');
+        if (opt.correct) {
+          locked = true;
+          btn.classList.add('correct');
+          fb.innerHTML = '🎉 好叻呀！答啱咗！+1 ⭐';
+          fb.style.color = 'var(--green-dark)';
+          score++;
+          addStars(1);
+          playChime('success');
+          setTimeout(() => {
+            qIdx++;
+            drawQuestion();
+          }, 1200);
+        } else {
+          btn.classList.add('wrong');
+          fb.innerHTML = '💪 唔緊要，再試多一次呀！';
+          fb.style.color = 'var(--red)';
+          playChime('wrong');
+          setTimeout(() => btn.classList.remove('wrong'), 450);
+        }
+      });
+    });
+  }
+
+  drawQuestion();
+}
+
+// ==================== 5. MANDARIN ORAL ====================
+function renderMandarin() {
+  let mode = 'cards';
+
+  function draw() {
+    mainEl.innerHTML = `
+      <div class="section-header">
+        <h2 class="section-title">🗣️ 普通話會話《來說普通話》幼上</h2>
+        <div class="tab-group">
+          <button class="tab-btn ${mode === 'cards' ? 'active' : ''}" id="tab-cmn-cards">📖 詞彙卡</button>
+          <button class="tab-btn ${mode === 'quiz' ? 'active' : ''}" id="tab-cmn-quiz">🎮 普通話聽音遊戲 (10題)</button>
+        </div>
+      </div>
+      <div id="cmn-body"></div>
+    `;
+    document.getElementById('tab-cmn-cards').onclick = () => { mode = 'cards'; draw(); };
+    document.getElementById('tab-cmn-quiz').onclick = () => { mode = 'quiz'; draw(); };
+
+    const body = document.getElementById('cmn-body');
+    if (mode === 'quiz') {
+      const allMandarin = MANDARIN_VOCAB_SETS.flatMap((s) => s.items);
+      runListenQuiz(body, {
+        items: allMandarin,
+        total: 10,
+        promptFn: (t) => `請選出聽到的普通話詞語：「${t.word}」`,
+        speakFn: (t) => speak(t.word, 'cmn'),
+        optionVisualFn: (opt) => `<span style="font-size:3.5rem">${opt.emoji}</span><div style="font-weight:700;font-size:1.2rem">${opt.word}</div><div style="font-size:0.9rem;color:var(--text-muted)">${opt.pinyin}</div>`,
+      });
+      return;
+    }
+
+    body.innerHTML = `
+      <div style="background:#FFF3CD;padding:14px 18px;border-radius:16px;margin-bottom:20px">
+        <strong>📚 課本單元：</strong>
+        ${MANDARIN_UNITS.map(
+          (u) => `<button class="lang-chip chip-cmn" style="margin:4px;font-size:0.9rem;padding:6px 12px" data-say="${u}">${u} 🔊</button>`
+        ).join('')}
+      </div>
+
+      ${MANDARIN_VOCAB_SETS.map(
+        (set) => `
+        <h3 style="margin:18px 0 10px">${set.setTitle}</h3>
+        <div class="cards-grid">
+          ${set.items
+            .map(
+              (item) => `
+            <div class="study-card mandarin-card" data-word="${item.word}" data-pinyin="${item.pinyin}" data-emoji="${item.emoji}">
+              <div class="card-visual">${item.emoji}</div>
+              <div class="card-main-text">${item.word}</div>
+              <div class="card-sub-text">${item.pinyin}</div>
+              <button class="lang-chip chip-cmn">🔊 普通話</button>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      `
+      ).join('')}
+    `;
+
+    body.querySelectorAll('[data-say]').forEach((btn) => {
+      btn.addEventListener('click', () => speak(btn.dataset.say, 'cmn'));
+    });
+
+    body.querySelectorAll('.mandarin-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        openZoomCard({
+          visualHtml: card.dataset.emoji,
+          title: card.dataset.word,
+          sub: card.dataset.pinyin,
+          defaultText: card.dataset.word,
+          defaultLang: 'cmn',
+          buttons: [
+            { label: '🔊 普通話', say: card.dataset.word, lang: 'cmn', chipClass: 'chip-cmn' },
+          ],
+        });
+      });
+    });
+  }
+  draw();
+}
+
+// ==================== 6. SONGS & VIDEOS ====================
+function getYouTubeEmbedUrl(url) {
+  try {
+    const u = new URL(url.trim());
+    if (u.hostname.includes('youtu.be')) {
+      return `https://www.youtube.com/embed/${u.pathname.slice(1)}`;
+    }
+    if (u.searchParams.get('v')) {
+      return `https://www.youtube.com/embed/${u.searchParams.get('v')}`;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function renderSongs() {
+  const savedUrl = localStorage.getItem('jasper_custom_video_url') || OFFICIAL_REVISION_VIDEOS[0].url;
+  const embed = savedUrl ? getYouTubeEmbedUrl(savedUrl) : null;
+
+  mainEl.innerHTML = `
+    <div class="section-header">
+      <h2 class="section-title">🎵 兒歌與影片溫習區</h2>
+    </div>
+
+    <div class="video-embed-box">
+      <strong>🎬 學校官方評估影片（2026.12.11）— 一撳即播：</strong>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 14px">
+        ${OFFICIAL_REVISION_VIDEOS.map(
+          (v) => `<button class="btn-3d btn-purple btn-sm" data-official-yt="${v.youtubeId}" data-official-url="${v.url}">${v.emoji} ${v.title}</button>`
+        ).join('')}
+      </div>
+      <strong>📺 或貼上其他 YouTube 連結：</strong>
+      <div class="video-input-row">
+        <input type="url" id="custom-video-input" placeholder="貼上 YouTube 連結 (例如 https://www.youtube.com/watch?v=...)" value="${savedUrl}" />
+        <button class="btn-3d btn-teal btn-sm" id="btn-load-video">播放影片 ▶️</button>
+      </div>
+      <div id="video-player-area">
+        ${
+          embed
+            ? `<div class="video-frame-wrap"><iframe src="${embed}" allowfullscreen></iframe></div>`
+            : ''
+        }
+      </div>
+    </div>
+
+    <div class="song-grid">
+      ${SONGS_AND_RHYMES.map(
+        (song, idx) => `
+        <div class="song-card">
+          <div class="song-card-header">
+            <div class="song-icon">${song.emoji}</div>
+            <div>
+              <div style="font-size:0.8rem;color:var(--text-muted);font-weight:700">${song.category}</div>
+              <h3 style="margin:2px 0 0">${song.title}</h3>
+            </div>
+          </div>
+          <div class="song-lyrics">${song.lyrics}</div>
+          <div class="song-actions">
+            <button class="btn-3d btn-orange btn-sm" data-read-song="${idx}">🔊 朗讀歌詞</button>
+            <a class="btn-3d btn-blue btn-sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(song.searchQuery)}">🎬 YouTube 搵片</a>
+          </div>
+        </div>
+      `
+      ).join('')}
+    </div>
+  `;
+
+  document.querySelectorAll('[data-official-yt]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ytId = btn.dataset.officialYt;
+      const url = btn.dataset.officialUrl;
+      document.getElementById('custom-video-input').value = url;
+      localStorage.setItem('jasper_custom_video_url', url);
+      document.getElementById('video-player-area').innerHTML =
+        `<div class="video-frame-wrap"><iframe src="https://www.youtube.com/embed/${ytId}" allowfullscreen></iframe></div>`;
+    });
+  });
+
+  document.getElementById('btn-load-video').addEventListener('click', () => {
+    const val = document.getElementById('custom-video-input').value.trim();
+    localStorage.setItem('jasper_custom_video_url', val);
+    const embedUrl = getYouTubeEmbedUrl(val);
+    const area = document.getElementById('video-player-area');
+    if (embedUrl) {
+      area.innerHTML = `<div class="video-frame-wrap"><iframe src="${embedUrl}" allowfullscreen></iframe></div>`;
+    } else {
+      area.innerHTML = `<p style="color:var(--red);margin-top:8px">請輸入有效嘅 YouTube 連結！</p>`;
+    }
+  });
+
+  mainEl.querySelectorAll('[data-read-song]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const song = SONGS_AND_RHYMES[Number(btn.dataset.readSong)];
+      speak(song.lyrics.replace(/\n/g, ' '), song.lang);
+    });
+  });
+}
+
+// ==================== 7. COMMON KNOWLEDGE ====================
+function renderKnowledge() {
+  mainEl.innerHTML = `
+    <div class="section-header">
+      <h2 class="section-title">🌍 常識小百科 (9個單元)</h2>
+    </div>
+    <div class="song-grid">
+      ${COMMON_KNOWLEDGE_UNITS.map(
+        (u, idx) => `
+        <div class="song-card">
+          <div class="song-card-header">
+            <div class="song-icon">${u.emoji}</div>
+            <h3 style="margin:0">${u.unit}</h3>
+          </div>
+          <div class="song-lyrics">${u.yue}\n\n${u.en}</div>
+          <div class="song-actions">
+            <button class="btn-3d btn-orange btn-sm" data-ck-yue="${idx}">🔊 廣東話講解</button>
+            <button class="btn-3d btn-blue btn-sm" data-ck-en="${idx}">🔊 English</button>
+          </div>
+        </div>
+      `
+      ).join('')}
+    </div>
+  `;
+
+  mainEl.querySelectorAll('[data-ck-yue]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const u = COMMON_KNOWLEDGE_UNITS[Number(btn.dataset.ckYue)];
+      speak(u.yue, 'yue');
+    });
+  });
+  mainEl.querySelectorAll('[data-ck-en]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const u = COMMON_KNOWLEDGE_UNITS[Number(btn.dataset.ckEn)];
+      speak(u.en, 'en');
+    });
+  });
+}
+
+// ==================== 8. OFFICIAL YORK REVISION LINKS ====================
+function renderSchoolLinks() {
+  mainEl.innerHTML = `
+    <div class="section-header">
+      <h2 class="section-title">🏫 學校官方溫習連結 (26-27 N1)</h2>
+    </div>
+
+    <h3 style="margin:10px 0">🎬 官方評估影片 (2026.12.11)</h3>
+    <div class="song-grid" style="margin-bottom:24px">
+      ${OFFICIAL_REVISION_VIDEOS.map(
+        (v) => `
+        <div class="song-card">
+          <div class="song-card-header">
+            <div class="song-icon">${v.emoji}</div>
+            <div>
+              <div style="font-size:0.82rem;color:var(--text-muted);font-weight:700">2026.12.11 YouTube</div>
+              <h3 style="margin:2px 0 0">${v.title}</h3>
+            </div>
+          </div>
+          <div class="song-actions">
+            <a class="btn-3d btn-teal btn-sm" style="text-decoration:none" target="_blank" rel="noopener" href="${v.url}">▶️ 打開 YouTube 影片</a>
+          </div>
+        </div>
+      `
+      ).join('')}
+    </div>
+
+    <h3 style="margin:10px 0">📅 12月認讀生字練習連結 (單元四 · 遞交錄音)</h3>
+    <div class="song-grid" style="margin-bottom:24px">
+      ${OFFICIAL_DEC_CHINESE_QUIZZES.map(
+        (q) => `
+        <div class="song-card">
+          <div class="song-card-header">
+            <div class="song-icon">🗣️</div>
+            <div>
+              <div style="font-size:0.82rem;color:var(--text-muted);font-weight:700">${q.date} · 遞交：${q.due}</div>
+              <h3 style="margin:2px 0 0">${q.title}</h3>
+            </div>
+          </div>
+          <div class="song-actions">
+            <a class="btn-3d btn-orange btn-sm" style="text-decoration:none" target="_blank" rel="noopener" href="${q.url}">🌐 開啟認字練習</a>
+          </div>
+        </div>
+      `
+      ).join('')}
+    </div>
+
+    <h3 style="margin:10px 0">🍂 11月認讀生字練習連結 (單元二・三)</h3>
+    <div class="song-grid" style="margin-bottom:24px">
+      ${OFFICIAL_NOV_CHINESE_QUIZZES.map(
+        (q) => `
+        <div class="song-card">
+          <div class="song-card-header">
+            <div class="song-icon">🍁</div>
+            <div>
+              <div style="font-size:0.82rem;color:var(--text-muted);font-weight:700">${q.date} · 遞交：${q.due}</div>
+              <h3 style="margin:2px 0 0">${q.title}</h3>
+            </div>
+          </div>
+          <div class="song-actions">
+            <a class="btn-3d btn-orange btn-sm" style="text-decoration:none" target="_blank" rel="noopener" href="${q.url}">🌐 開啟認字練習</a>
+          </div>
+        </div>
+      `
+      ).join('')}
+    </div>
+
+    <h3 style="margin:10px 0">🎃 10月認讀生字練習連結 (單元一・二)</h3>
+    <div class="song-grid" style="margin-bottom:24px">
+      ${OFFICIAL_OCT_CHINESE_QUIZZES.map(
+        (q) => `
+        <div class="song-card">
+          <div class="song-card-header">
+            <div class="song-icon">🎃</div>
+            <div>
+              <div style="font-size:0.82rem;color:var(--text-muted);font-weight:700">${q.date} · 遞交：${q.due}</div>
+              <h3 style="margin:2px 0 0">${q.title}</h3>
+            </div>
+          </div>
+          <div class="song-actions">
+            <a class="btn-3d btn-orange btn-sm" style="text-decoration:none" target="_blank" rel="noopener" href="${q.url}">🌐 開啟認字練習</a>
+          </div>
+        </div>
+      `
+      ).join('')}
+    </div>
+
+    <h3 style="margin:10px 0">📝 官方網上溫習練習 (2026.12.14 – 12.18)</h3>
+    <div class="song-grid">
+      ${OFFICIAL_YORK_QUIZZES.map(
+        (q) => `
+        <div class="song-card">
+          <div class="song-card-header">
+            <div class="song-icon">${q.subject === 'English' ? '🔤' : q.subject === 'Mathematics' ? '🔢' : '🀄'}</div>
+            <div>
+              <div style="font-size:0.82rem;color:var(--text-muted);font-weight:700">${q.date} · ${q.subject}</div>
+              <h3 style="margin:2px 0 0">${q.title}</h3>
+            </div>
+          </div>
+          <div class="song-actions">
+            <a class="btn-3d btn-blue btn-sm" style="text-decoration:none" target="_blank" rel="noopener" href="${q.url}">🌐 開啟學校 Quiz</a>
+          </div>
+        </div>
+      `
+      ).join('')}
+    </div>
+  `;
+}
+
+// ==================== SHARED LISTEN QUIZ HELPER ====================
+function runListenQuiz(container, { items, total, promptFn, speakFn, optionVisualFn }) {
+  let step = 0;
+  let score = 0;
+
+  function pickRound() {
+    if (step >= total) {
+      showCelebration('好犀利呀 Jasper！ 🌟', `你完成咗 ${total} 題聽音遊戲，得到 ${score} 粒星星！`);
+      step = 0;
+      score = 0;
+      pickRound();
+      return;
+    }
+
+    const shuffled = [...items].sort(() => Math.random() - 0.5);
+    const target = shuffled[0];
+    const options = shuffled.slice(0, 3).sort(() => Math.random() - 0.5);
+    const pct = Math.round(((step + 1) / total) * 100);
+
+    container.innerHTML = `
+      <div class="quiz-box">
+        <div class="quiz-progress">
+          <span>第 ${step + 1} / ${total} 題</span>
+          <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+          <span>⭐ ${score}</span>
+        </div>
+        <div class="quiz-prompt-row">
+          <p class="quiz-question">${promptFn(target)}</p>
+          <button class="btn-3d btn-orange btn-sm" id="btn-replay-sound">🔊 再聽一次</button>
+        </div>
+        <div class="quiz-options-grid">
+          ${options
+            .map(
+              (opt, idx) => `
+            <button class="quiz-option-btn" data-opt="${idx}">
+              ${optionVisualFn(opt)}
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+        <div class="quiz-feedback" id="quiz-fb"></div>
+      </div>
+    `;
+
+    document.getElementById('btn-replay-sound').onclick = () => speakFn(target);
+    speakFn(target);
+
+    let locked = false;
+    container.querySelectorAll('.quiz-option-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (locked) return;
+        const chosen = options[Number(btn.dataset.opt)];
+        const fb = document.getElementById('quiz-fb');
+        if (chosen === target) {
+          locked = true;
+          btn.classList.add('correct');
+          fb.innerHTML = '🎉 答啱咗！+1 ⭐';
+          fb.style.color = 'var(--green-dark)';
+          score++;
+          addStars(1);
+          playChime('success');
+          setTimeout(() => {
+            step++;
+            pickRound();
+          }, 1100);
+        } else {
+          btn.classList.add('wrong');
+          fb.innerHTML = '再試下啦！你可以聽多一次 🔊';
+          fb.style.color = 'var(--red)';
+          playChime('wrong');
+          setTimeout(() => btn.classList.remove('wrong'), 400);
+        }
+      });
+    });
+  }
+
+  pickRound();
+}
+
+// Init
+setupModals();
+initSpeech(populateVoiceSelectors);
+navigate('home');
