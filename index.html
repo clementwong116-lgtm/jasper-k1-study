@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jasper 嘅 K1 溫習樂園 🌟</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <button id="btn-home" class="btn-pill btn-home hidden" aria-label="返回主頁">
+          <span class="icon">🏠</span>
+          <span class="label">主頁</span>
+        </button>
+        <div class="brand-title" id="brand-title">
+          <span class="brand-mascot">🦁</span>
+          <div>
+            <h1>Jasper 溫習樂園</h1>
+            <p class="brand-sub">York K1 上學期評估 (7/1 - 14/1)</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-bar-right">
+        <div class="star-badge" title="收集星星">
+          <span class="star-icon">⭐</span>
+          <span id="star-count">0</span>
+        </div>
+        <button id="btn-schedule" class="btn-pill btn-info" title="評估時間表">
+          <span>📅</span>
+          <span class="hide-mobile">時間表</span>
+        </button>
+        <button id="btn-voice-settings" class="btn-pill btn-voice" title="發聲設定">
+          <span>🔊</span>
+          <span class="hide-mobile">發聲設定</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="main-content" class="main-content">
+      <!-- Dynamic views rendered here -->
+    </main>
+
+    <!-- Card Zoom Spotlight Overlay -->
+    <div id="card-zoom-overlay" class="card-zoom-overlay hidden">
+      <div class="card-zoom-box" id="card-zoom-box">
+        <button class="btn-close zoom-close-btn" id="btn-zoom-close" aria-label="縮小">✕</button>
+        <div class="zoom-visual" id="zoom-visual"></div>
+        <div class="zoom-title" id="zoom-title"></div>
+        <div class="zoom-sub" id="zoom-sub"></div>
+        <div class="zoom-actions" id="zoom-actions"></div>
+        <div class="zoom-hint">讀完會自動縮小，或撳旁邊關閉</div>
+      </div>
+    </div>
+
+    <!-- Celebration Overlay -->
+    <div id="celebration-overlay" class="celebration-overlay hidden">
+      <div class="celebration-card">
+        <div class="celebration-emoji">🎉🌟🏆</div>
+        <h2 id="celebration-title">好叻仔呀 Jasper！</h2>
+        <p id="celebration-msg">你完成咗呢個練習啦！</p>
+        <button id="btn-celebration-close" class="btn-3d btn-green">繼續加油！ 🚀</button>
+      </div>
+    </div>
+
+    <!-- Voice Settings Modal -->
+    <div id="modal-voice" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>🔊 三語發聲設定</h2>
+          <button class="btn-close" data-close="modal-voice">✕</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-desc">系統會使用瀏覽器內置語音。如果聽唔到廣東話或普通話，可以喺下面揀選合適嘅聲音同試聽：</p>
+          
+          <div class="voice-group">
+            <label for="select-voice-en">🇬🇧 English 英語</label>
+            <div class="voice-row">
+              <select id="select-voice-en"></select>
+              <button class="btn-3d btn-blue btn-sm" id="test-voice-en">試聽</button>
+            </div>
+          </div>
+
+          <div class="voice-group">
+            <label for="select-voice-yue">🇭🇰 廣東話 (粵語)</label>
+            <div class="voice-row">
+              <select id="select-voice-yue"></select>
+              <button class="btn-3d btn-orange btn-sm" id="test-voice-yue">試聽</button>
+            </div>
+          </div>
+
+          <div class="voice-group">
+            <label for="select-voice-cmn">🇨🇳 普通話 (國語)</label>
+            <div class="voice-row">
+              <select id="select-voice-cmn"></select>
+              <button class="btn-3d btn-pink btn-sm" id="test-voice-cmn">試聽</button>
+            </div>
+          </div>
+
+          <div class="voice-group">
+            <label for="range-rate">🐢 語速調節：<span id="rate-value">0.85</span>x（適合 K1 小朋友）</label>
+            <input type="range" id="range-rate" min="0.6" max="1.2" step="0.05" value="0.85" />
+          </div>
+
+          <div class="schedule-note" style="margin-top:12px;margin-bottom:0;font-size:0.86rem">
+            💡 <strong>覺得聲音太機械人？</strong><br>
+            1. <strong>用 Microsoft Edge 瀏覽器打開</strong>：免費內置超自然真人聲 <em>Xiaoxiao Online (Natural)</em>（普通話）及 <em>WanLung / HiuGaai (Natural)</em>（廣東話）。<br>
+            2. <strong>Mac 系統設定</strong>：前往「系統設定 → 輔助使用 → 朗讀內容 → 系統聲音 → 管理聲音」，下載「增強版 (Enhanced)」中文語音後重新整理即可！
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Assessment Schedule Modal -->
+    <div id="modal-schedule" class="modal-backdrop hidden">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <h2>📅 上學期學習評估時間表 (2027年1月)</h2>
+          <button class="btn-close" data-close="modal-schedule">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="schedule-note">
+            💡 <strong>備註：</strong>英語會話、英詩 (Nursery Rhymes)、普通話會話及音樂科目之評估將於 <strong>1月7日 (星期四)</strong> 開始進行。
+          </div>
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>星期</th>
+                <th>評估科目</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1月7日</td><td>星期四</td><td>🀄 中文 (Chinese)</td></tr>
+              <tr><td>1月8日</td><td>星期五</td><td>🌍 常識 (Common Knowledge)</td></tr>
+              <tr><td>1月11日</td><td>星期一</td><td>🔤 英文 (English)</td></tr>
+              <tr><td>1月12日</td><td>星期二</td><td>🔢 數學 (I) Number Work</td></tr>
+              <tr><td>1月13日</td><td>星期三</td><td>🧠 數學 (II) Concept</td></tr>
+              <tr><td>1月14日</td><td>星期四</td><td>🔺 數學 (III) Shapes &amp; Colours</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
