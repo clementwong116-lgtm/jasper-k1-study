@@ -863,6 +863,12 @@ body {
   z-index: 115;
 }
 
+/* KaiTi / BiaoKai Font for Chinese Character Recognition */
+.kaiti-font,
+.kaiti-font * {
+  font-family: 'BiauKaiTC', 'BiauKaiHK', 'BiauKai', 'DFKai-SB', '標楷體', 'Kaiti TC', 'STKaiti', 'KaiTi', serif !important;
+}
+
 /* Animations */
 @keyframes floatSlow {
   0%, 100% { transform: translateY(0); }
