@@ -180,7 +180,7 @@ export function setSpeechRate(rate) {
 /**
  * Speak text in 'en' (English), 'yue' (Cantonese zh-HK), or 'cmn' (Mandarin zh-CN)
  */
-export function speak(text, langKey = 'en', onEnd) {
+export function speak(text, langKey = 'en', onEnd, rateOverride = null) {
   if (!('speechSynthesis' in window) || !text) {
     if (onEnd) onEnd();
     return;
@@ -201,7 +201,7 @@ export function speak(text, langKey = 'en', onEnd) {
     utter.voice = voice;
     utter.lang = voice.lang;
   }
-  utter.rate = state.rate;
+  utter.rate = rateOverride !== null ? rateOverride : state.rate;
   utter.pitch = 1.05; // Slightly warm/cheerful for kids
 
   utter.onend = () => {
