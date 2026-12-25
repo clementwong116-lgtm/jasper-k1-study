@@ -34,7 +34,7 @@
 
 body {
   margin: 0;
-  font-family: 'Fredoka', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Fredoka', 'BiauKaiTC', 'BiauKaiHK', 'BiauKai', 'DFKai-SB', '標楷體', 'Kaiti TC', 'STKaiti', 'KaiTi', 'LXGW WenKai TC', serif;
   background-color: var(--bg-cream);
   background-image: radial-gradient(var(--bg-dots) 2px, transparent 2px);
   background-size: 28px 28px;
@@ -866,7 +866,7 @@ body {
 /* KaiTi / BiaoKai Font for Chinese Character Recognition */
 .kaiti-font,
 .kaiti-font * {
-  font-family: 'BiauKaiTC', 'BiauKaiHK', 'BiauKai', 'DFKai-SB', '標楷體', 'Kaiti TC', 'STKaiti', 'KaiTi', serif !important;
+  font-family: 'BiauKaiTC', 'BiauKaiHK', 'BiauKai', 'DFKai-SB', '標楷體', 'Kaiti TC', 'STKaiti', 'KaiTi', 'LXGW WenKai TC', serif !important;
 }
 
 /* Animations */
