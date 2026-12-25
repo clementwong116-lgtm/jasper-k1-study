@@ -36,6 +36,7 @@ const celebrationOverlay = document.getElementById('celebration-overlay');
 const celebrationTitle = document.getElementById('celebration-title');
 const celebrationMsg = document.getElementById('celebration-msg');
 const zoomOverlay = document.getElementById('card-zoom-overlay');
+const zoomBox = document.getElementById('card-zoom-box');
 const zoomVisual = document.getElementById('zoom-visual');
 const zoomTitle = document.getElementById('zoom-title');
 const zoomSub = document.getElementById('zoom-sub');
@@ -48,10 +49,11 @@ function closeZoomCard() {
     clearTimeout(zoomAutoTimer);
     zoomAutoTimer = null;
   }
+  zoomBox.classList.remove('kaiti-font');
   zoomOverlay.classList.add('hidden');
 }
 
-function speakWithAutoShrink(text, lang) {
+function speakWithAutoShrink(text, lang, rateOverride = null) {
   if (zoomAutoTimer) {
     clearTimeout(zoomAutoTimer);
     zoomAutoTimer = null;
@@ -60,10 +62,11 @@ function speakWithAutoShrink(text, lang) {
     if (!zoomOverlay.classList.contains('hidden')) {
       zoomAutoTimer = setTimeout(closeZoomCard, 1500);
     }
-  });
+  }, rateOverride);
 }
 
-function openZoomCard({ visualHtml, title, sub = '', buttons = [], defaultText, defaultLang }) {
+function openZoomCard({ visualHtml, title, sub = '', buttons = [], defaultText, defaultLang, rateOverride = null, kaiti = false }) {
+  zoomBox.classList.toggle('kaiti-font', kaiti);
   zoomVisual.innerHTML = visualHtml;
   zoomTitle.textContent = title;
   zoomSub.textContent = sub;
@@ -78,12 +81,12 @@ function openZoomCard({ visualHtml, title, sub = '', buttons = [], defaultText, 
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const b = buttons[Number(btn.dataset.zoomBtn)];
-      speakWithAutoShrink(b.say, b.lang);
+      speakWithAutoShrink(b.say, b.lang, rateOverride);
     });
   });
 
   zoomOverlay.classList.remove('hidden');
-  speakWithAutoShrink(defaultText, defaultLang);
+  speakWithAutoShrink(defaultText, defaultLang, rateOverride);
 }
 
 document.getElementById('btn-zoom-close').addEventListener('click', (e) => {
@@ -428,20 +431,23 @@ function renderEnglish() {
 // ==================== 2. CHINESE 23 CHARS + OCT/NOV/DEC UNITS ====================
 function renderChinese() {
   let mode = 'cards';
+  const ZH_SLOW_RATE = 0.65;
 
   function draw() {
     mainEl.innerHTML = `
-      <div class="section-header">
-        <h2 class="section-title">🀄 中文認讀 (評估23字 + 10–12月生字)</h2>
-        <div class="tab-group">
-          <button class="tab-btn ${mode === 'cards' ? 'active' : ''}" id="tab-zh-cards">📖 評估23字</button>
-          <button class="tab-btn ${mode === 'oct' ? 'active' : ''}" id="tab-zh-oct">🎃 10月單元一・二 (15字)</button>
-          <button class="tab-btn ${mode === 'nov' ? 'active' : ''}" id="tab-zh-nov">🍂 11月單元二・三 (14字)</button>
-          <button class="tab-btn ${mode === 'dec' ? 'active' : ''}" id="tab-zh-dec">📅 12月單元四 (10字)</button>
-          <button class="tab-btn ${mode === 'quiz' ? 'active' : ''}" id="tab-zh-quiz">🎮 聽音搵字 (12題)</button>
+      <div class="kaiti-font">
+        <div class="section-header">
+          <h2 class="section-title">🀄 中文認讀 (評估23字 + 10–12月生字)</h2>
+          <div class="tab-group">
+            <button class="tab-btn ${mode === 'cards' ? 'active' : ''}" id="tab-zh-cards">📖 評估23字</button>
+            <button class="tab-btn ${mode === 'oct' ? 'active' : ''}" id="tab-zh-oct">🎃 10月單元一・二 (15字)</button>
+            <button class="tab-btn ${mode === 'nov' ? 'active' : ''}" id="tab-zh-nov">🍂 11月單元二・三 (14字)</button>
+            <button class="tab-btn ${mode === 'dec' ? 'active' : ''}" id="tab-zh-dec">📅 12月單元四 (10字)</button>
+            <button class="tab-btn ${mode === 'quiz' ? 'active' : ''}" id="tab-zh-quiz">🎮 聽音搵字 (12題)</button>
+          </div>
         </div>
+        <div id="zh-body"></div>
       </div>
-      <div id="zh-body"></div>
     `;
     document.getElementById('tab-zh-cards').onclick = () => { mode = 'cards'; draw(); };
     document.getElementById('tab-zh-oct').onclick = () => { mode = 'oct'; draw(); };
@@ -467,10 +473,10 @@ function renderChinese() {
             <div class="study-card" data-idx="${i}">
               <div class="card-visual">${item.emoji}</div>
               <div class="char-big">${item.char}</div>
-              <div class="card-sub-text">${item.wordYue}</div>
+              <div class="card-sub-text">${item.wordCmn}（${item.wordYue}）</div>
               <div class="lang-btn-row">
-                <button class="lang-chip chip-yue" data-say="${item.char}，${item.wordYue}" data-lang="yue">🔊 廣東話</button>
-                <button class="lang-chip chip-cmn" data-say="${item.char}，${item.wordCmn}" data-lang="cmn">普通話</button>
+                <button class="lang-chip chip-cmn" data-say="${item.char}，${item.wordCmn}" data-lang="cmn">🔊 普通話</button>
+                <button class="lang-chip chip-yue" data-say="${item.char}，${item.wordYue}" data-lang="yue">廣東話</button>
               </div>
             </div>
           `
@@ -483,17 +489,19 @@ function renderChinese() {
         card.addEventListener('click', (e) => {
           const chip = e.target.closest('.lang-chip');
           const item = list[Number(card.dataset.idx)];
-          const sayText = chip ? chip.dataset.say : `${item.char}，${item.wordYue}`;
-          const sayLang = chip ? chip.dataset.lang : 'yue';
+          const sayText = chip ? chip.dataset.say : `${item.char}，${item.wordCmn}`;
+          const sayLang = chip ? chip.dataset.lang : 'cmn';
           openZoomCard({
             visualHtml: `<span class="char-big">${item.char}</span><span style="margin-left:16px">${item.emoji}</span>`,
-            title: item.wordYue,
-            sub: `普通話：${item.wordCmn}`,
+            title: item.wordCmn,
+            sub: `廣東話：${item.wordYue}`,
             defaultText: sayText,
             defaultLang: sayLang,
+            rateOverride: ZH_SLOW_RATE,
+            kaiti: true,
             buttons: [
-              { label: '🔊 廣東話', say: `${item.char}，${item.wordYue}`, lang: 'yue', chipClass: 'chip-yue' },
               { label: '🔊 普通話', say: `${item.char}，${item.wordCmn}`, lang: 'cmn', chipClass: 'chip-cmn' },
+              { label: '🔊 廣東話', say: `${item.char}，${item.wordYue}`, lang: 'yue', chipClass: 'chip-yue' },
             ],
           });
         });
@@ -507,8 +515,8 @@ function renderChinese() {
           ...CHINESE_OCT_CHARS.slice(0, 6),
         ],
         total: 12,
-        promptFn: (target) => `邊一個係「${target.char}」字呀？`,
-        speakFn: (target) => speak(`邊一個係 ${target.char} 字呀？${target.wordYue} 嘅 ${target.char}`, 'yue'),
+        promptFn: (target) => `請找出「${target.char}」字`,
+        speakFn: (target) => speak(`請找出 ${target.char} 字，${target.wordCmn} 的 ${target.char}`, 'cmn', null, ZH_SLOW_RATE),
         optionVisualFn: (opt) => `<div class="char-big">${opt.char}</div><div style="font-size:1.8rem">${opt.emoji}</div>`,
       });
     }
