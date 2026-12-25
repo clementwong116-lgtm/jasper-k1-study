@@ -32,15 +32,23 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+html,
 body {
   margin: 0;
-  font-family: 'Fredoka', 'BiauKaiTC', 'BiauKaiHK', 'BiauKai', 'DFKai-SB', '標楷體', 'Kaiti TC', 'STKaiti', 'KaiTi', 'LXGW WenKai TC', serif;
+  font-family: 'Fredoka', 'BiauKaiTC', 'BiauKaiHK', 'BiauKai', 'DFKai-SB', '標楷體', 'Kaiti TC', 'LXGW WenKai TC', 'STKaiti', 'KaiTi', serif;
   background-color: var(--bg-cream);
   background-image: radial-gradient(var(--bg-dots) 2px, transparent 2px);
   background-size: 28px 28px;
   color: var(--text-dark);
   min-height: 100vh;
   overflow-x: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 .hidden {
@@ -866,7 +874,60 @@ body {
 /* KaiTi / BiaoKai Font for Chinese Character Recognition */
 .kaiti-font,
 .kaiti-font * {
-  font-family: 'BiauKaiTC', 'BiauKaiHK', 'BiauKai', 'DFKai-SB', '標楷體', 'Kaiti TC', 'STKaiti', 'KaiTi', 'LXGW WenKai TC', serif !important;
+  font-family: 'BiauKaiTC', 'BiauKaiHK', 'BiauKai', 'DFKai-SB', '標楷體', 'Kaiti TC', 'LXGW WenKai TC', 'STKaiti', 'KaiTi', serif !important;
+}
+
+/* Nano Banana Illustrated Images */
+.card-img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  border-radius: 16px;
+  background: #FFFFFF;
+}
+
+.card-img-sm {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #FFFFFF;
+}
+
+.zoom-img {
+  width: 170px;
+  height: 170px;
+  object-fit: contain;
+  border-radius: 22px;
+  background: #FFFFFF;
+}
+
+.quiz-img {
+  width: 108px;
+  height: 108px;
+  object-fit: contain;
+  border-radius: 16px;
+  background: #FFFFFF;
+}
+
+.num-img-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  align-items: center;
+}
+
+.num-img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.zoom-visual .num-img {
+  width: 58px;
+  height: 58px;
 }
 
 /* Animations */
