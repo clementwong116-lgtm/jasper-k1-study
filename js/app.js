@@ -42,6 +42,18 @@ const zoomTitle = document.getElementById('zoom-title');
 const zoomSub = document.getElementById('zoom-sub');
 const zoomActions = document.getElementById('zoom-actions');
 
+function renderVisual(item, cls = 'card-img') {
+  if (item.img) {
+    return `<img class="${cls}" src="${item.img}" alt="${item.word || item.char || ''}" loading="lazy" />`;
+  }
+  return item.emoji || '';
+}
+
+function renderCountVisual(n) {
+  if (!n.img) return n.emoji;
+  return `<div class="num-img-row">${Array.from({ length: n.num }, () => `<img class="num-img" src="${n.img}" alt="${n.en}" />`).join('')}</div>`;
+}
+
 let zoomAutoTimer = null;
 
 function closeZoomCard() {
@@ -336,7 +348,7 @@ function renderEnglish() {
             .map(
               (item, iIdx) => `
             <div class="study-card en-topic-card" data-g="${gIdx}" data-i="${iIdx}">
-              <div class="card-visual">${item.emoji}</div>
+              <div class="card-visual">${renderVisual(item)}</div>
               <div class="card-main-text">${item.word}</div>
               <div class="card-sub-text">${item.yue}</div>
               <div class="lang-btn-row">
@@ -357,7 +369,7 @@ function renderEnglish() {
           const chip = e.target.closest('.lang-chip');
           const item = ENGLISH_TOPICS[Number(card.dataset.g)].items[Number(card.dataset.i)];
           openZoomCard({
-            visualHtml: item.emoji,
+            visualHtml: renderVisual(item, 'zoom-img'),
             title: item.word,
             sub: item.yue,
             defaultText: chip ? chip.dataset.say : item.word,
@@ -379,7 +391,7 @@ function renderEnglish() {
           ${ENGLISH_ALPHABET_VOCAB.map(
             (item, i) => `
             <div class="study-card" data-idx="${i}">
-              <div class="card-visual">${item.emoji}</div>
+              <div class="card-visual">${renderVisual(item)}</div>
               <div class="card-main-text">${item.letter} · ${item.word}</div>
               <div class="card-sub-text">${item.yue}</div>
               <div class="lang-btn-row">
@@ -402,7 +414,7 @@ function renderEnglish() {
           const sayText = chip ? chip.dataset.say : `${item.letter[0]}, ${item.word}`;
           const sayLang = chip ? chip.dataset.lang : 'en';
           openZoomCard({
-            visualHtml: item.emoji,
+            visualHtml: renderVisual(item, 'zoom-img'),
             title: `${item.letter} · ${item.word}`,
             sub: item.yue,
             defaultText: sayText,
@@ -421,7 +433,7 @@ function renderEnglish() {
         total: 12,
         promptFn: (target) => `Listen and tap: "${target.word}"`,
         speakFn: (target) => speak(`Find ${target.word}! ${target.word}`, 'en'),
-        optionVisualFn: (opt) => `<span style="font-size:3.5rem">${opt.emoji}</span><div style="font-weight:700">${opt.word}</div>`,
+        optionVisualFn: (opt) => `${renderVisual(opt, 'quiz-img')}<div style="font-weight:700">${opt.word}</div>`,
       });
     }
   }
@@ -471,7 +483,7 @@ function renderChinese() {
             .map(
               (item, i) => `
             <div class="study-card" data-idx="${i}">
-              <div class="card-visual">${item.emoji}</div>
+              <div class="card-visual">${renderVisual(item, 'card-img-sm')}</div>
               <div class="char-big">${item.char}</div>
               <div class="card-sub-text">${item.wordCmn}（${item.wordYue}）</div>
               <div class="lang-btn-row">
@@ -492,7 +504,7 @@ function renderChinese() {
           const sayText = chip ? chip.dataset.say : `${item.char}，${item.wordCmn}`;
           const sayLang = chip ? chip.dataset.lang : 'cmn';
           openZoomCard({
-            visualHtml: `<span class="char-big">${item.char}</span><span style="margin-left:16px">${item.emoji}</span>`,
+            visualHtml: `<span class="char-big">${item.char}</span><span style="margin-left:16px;display:inline-flex;align-items:center">${renderVisual(item, 'zoom-img')}</span>`,
             title: item.wordCmn,
             sub: `廣東話：${item.wordYue}`,
             defaultText: sayText,
@@ -517,7 +529,7 @@ function renderChinese() {
         total: 12,
         promptFn: (target) => `請找出「${target.char}」字`,
         speakFn: (target) => speak(`請找出 ${target.char} 字，${target.wordCmn} 的 ${target.char}`, 'cmn', null, ZH_SLOW_RATE),
-        optionVisualFn: (opt) => `<div class="char-big">${opt.char}</div><div style="font-size:1.8rem">${opt.emoji}</div>`,
+        optionVisualFn: (opt) => `<div class="char-big">${opt.char}</div><div>${renderVisual(opt, 'card-img-sm')}</div>`,
       });
     }
   }
@@ -549,7 +561,7 @@ function renderNumbersShapes() {
           label: `${n.num} (${n.en})`,
           say: n.en,
           lang: 'en',
-          visual: `<div style="font-size:2.8rem">${n.num}</div><div style="font-size:1.8rem">${n.emoji}</div>`,
+          visual: `<div style="font-size:2.8rem">${n.num}</div>${renderCountVisual(n)}`,
         })),
         ...SHAPES.map((s) => ({
           label: `${s.en} ${s.yue}`,
@@ -580,7 +592,7 @@ function renderNumbersShapes() {
       ${NUMBERS_1_TO_5.map(
         (n, idx) => `
         <div class="study-card" data-ns-type="num" data-ns-idx="${idx}">
-          <div class="card-visual" style="font-size:2rem">${n.emoji}</div>
+          <div class="card-visual">${renderCountVisual(n)}</div>
           <div class="char-big" style="font-size:3rem">${n.num}</div>
           <div class="card-sub-text">${n.en} / ${n.zh}</div>
           <div class="lang-btn-row">
@@ -639,7 +651,7 @@ function renderNumbersShapes() {
       if (type === 'num') {
         const n = NUMBERS_1_TO_5[idx];
         openZoomCard({
-          visualHtml: `<div style="font-size:3.8rem">${n.emoji}</div>`,
+          visualHtml: renderCountVisual(n),
           title: `${n.num} · ${n.en}`,
           sub: n.zh,
           defaultText: chip ? chip.dataset.say : n.en,
@@ -802,7 +814,7 @@ function renderMandarin() {
         total: 10,
         promptFn: (t) => `請選出聽到的普通話詞語：「${t.word}」`,
         speakFn: (t) => speak(t.word, 'cmn'),
-        optionVisualFn: (opt) => `<span style="font-size:3.5rem">${opt.emoji}</span><div style="font-weight:700;font-size:1.2rem">${opt.word}</div><div style="font-size:0.9rem;color:var(--text-muted)">${opt.pinyin}</div>`,
+        optionVisualFn: (opt) => `${renderVisual(opt, 'quiz-img')}<div style="font-weight:700;font-size:1.2rem">${opt.word}</div><div style="font-size:0.9rem;color:var(--text-muted)">${opt.pinyin}</div>`,
       });
       return;
     }
@@ -816,14 +828,14 @@ function renderMandarin() {
       </div>
 
       ${MANDARIN_VOCAB_SETS.map(
-        (set) => `
+        (set, sIdx) => `
         <h3 style="margin:18px 0 10px">${set.setTitle}</h3>
         <div class="cards-grid">
           ${set.items
             .map(
-              (item) => `
-            <div class="study-card mandarin-card" data-word="${item.word}" data-pinyin="${item.pinyin}" data-emoji="${item.emoji}">
-              <div class="card-visual">${item.emoji}</div>
+              (item, iIdx) => `
+            <div class="study-card mandarin-card" data-set="${sIdx}" data-item="${iIdx}">
+              <div class="card-visual">${renderVisual(item)}</div>
               <div class="card-main-text">${item.word}</div>
               <div class="card-sub-text">${item.pinyin}</div>
               <button class="lang-chip chip-cmn">🔊 普通話</button>
@@ -842,14 +854,15 @@ function renderMandarin() {
 
     body.querySelectorAll('.mandarin-card').forEach((card) => {
       card.addEventListener('click', () => {
+        const item = MANDARIN_VOCAB_SETS[Number(card.dataset.set)].items[Number(card.dataset.item)];
         openZoomCard({
-          visualHtml: card.dataset.emoji,
-          title: card.dataset.word,
-          sub: card.dataset.pinyin,
-          defaultText: card.dataset.word,
+          visualHtml: renderVisual(item, 'zoom-img'),
+          title: item.word,
+          sub: item.pinyin,
+          defaultText: item.word,
           defaultLang: 'cmn',
           buttons: [
-            { label: '🔊 普通話', say: card.dataset.word, lang: 'cmn', chipClass: 'chip-cmn' },
+            { label: '🔊 普通話', say: item.word, lang: 'cmn', chipClass: 'chip-cmn' },
           ],
         });
       });
