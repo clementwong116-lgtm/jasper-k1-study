@@ -930,6 +930,73 @@ textarea {
   height: 58px;
 }
 
+/* K1 Cartoon Animations (GIF-like lively motion for all pictures) */
+@keyframes k1SquashBounce {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  30% { transform: translateY(-6px) scale(0.96, 1.05); }
+  60% { transform: translateY(0) scale(1.05, 0.95); }
+  80% { transform: translateY(-2px) scale(0.99, 1.02); }
+}
+
+@keyframes k1Sway {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(4deg) translateY(-6px); }
+}
+
+@keyframes k1Bob {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-8px) scale(1.04); }
+}
+
+@keyframes k1ZoomDance {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+  25% { transform: translateY(-10px) rotate(-3deg) scale(0.96, 1.06); }
+  50% { transform: translateY(0) rotate(0deg) scale(1.06, 0.94); }
+  75% { transform: translateY(-8px) rotate(3deg) scale(0.98, 1.04); }
+}
+
+.study-card .card-visual {
+  will-change: transform;
+}
+
+.cards-grid .study-card:nth-child(3n+1) .card-visual {
+  animation: k1SquashBounce 2.6s ease-in-out infinite;
+}
+
+.cards-grid .study-card:nth-child(3n+2) .card-visual {
+  animation: k1Sway 2.8s ease-in-out infinite 0.35s;
+}
+
+.cards-grid .study-card:nth-child(3n) .card-visual {
+  animation: k1Bob 2.4s ease-in-out infinite 0.7s;
+}
+
+.study-card:hover .card-visual,
+.study-card.speaking .card-visual {
+  animation: k1ZoomDance 0.75s ease-in-out infinite !important;
+}
+
+.zoom-img,
+.zoom-visual .shape-svg,
+.zoom-visual .color-bubble,
+.zoom-visual .num-img-row {
+  animation: k1ZoomDance 2.1s ease-in-out infinite;
+  filter: drop-shadow(0 8px 14px rgba(45, 49, 66, 0.14));
+}
+
+.quiz-img,
+.quiz-option-btn .shape-svg,
+.quiz-option-btn .color-bubble,
+.quiz-option-btn .num-img-row {
+  animation: k1SquashBounce 2.4s ease-in-out infinite;
+}
+
+.quiz-option-btn:hover .quiz-img,
+.quiz-option-btn:hover .shape-svg,
+.quiz-option-btn:hover .color-bubble {
+  animation: k1ZoomDance 0.8s ease-in-out infinite;
+}
+
 /* Animations */
 @keyframes floatSlow {
   0%, 100% { transform: translateY(0); }
