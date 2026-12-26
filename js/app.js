@@ -30,7 +30,6 @@ import {
   setVoiceByURI,
   setSpeechRate,
 } from './speech.js';
-import { getIllustrationSvg } from './illustrations.js';
 
 const mainEl = document.getElementById('main-content');
 const btnHome = document.getElementById('btn-home');
@@ -45,10 +44,53 @@ const zoomTitle = document.getElementById('zoom-title');
 const zoomSub = document.getElementById('zoom-sub');
 const zoomActions = document.getElementById('zoom-actions');
 
-function renderVisual(item, cls = 'svg-illus') {
-  if (item.animKey) {
-    const svg = getIllustrationSvg(item.animKey, cls);
-    if (svg) return svg;
+const FX_MAP = {
+  fish: 'bubbles', water: 'bubbles', duck: 'bubbles',
+  rain: 'rain',
+  winter: 'snow', cold: 'frost', 'ice-cream': 'frost',
+  fire: 'warm', cake: 'warm', bread: 'warm',
+  bird: 'music', mouth: 'music', ear: 'music',
+  flower: 'petals', autumn: 'petals', tree: 'petals', grass: 'petals', soil: 'petals',
+  sun: 'glow', star: 'glow', moon: 'glow', sunrise: 'glow', key: 'glow', tooth: 'glow', apple: 'glow',
+  boy: 'hearts', girl: 'hearts', mother: 'hearts', father: 'hearts', teacher: 'hearts', waving: 'hearts',
+  dog: 'hearts', cat: 'hearts', rabbit: 'hearts', lamb: 'hearts', letter: 'hearts',
+};
+
+function renderFxParticles(key) {
+  const fx = FX_MAP[key] || 'sparkle';
+  if (fx === 'bubbles') {
+    return `<span class="nb-p nb-p1">🫧</span><span class="nb-p nb-p2">💧</span>`;
+  }
+  if (fx === 'rain') {
+    return `<span class="nb-p nb-rain1">💧</span><span class="nb-p nb-rain2">💧</span><span class="nb-p nb-rain3">💧</span>`;
+  }
+  if (fx === 'snow' || fx === 'frost') {
+    return `<span class="nb-p nb-snow1">❄️</span><span class="nb-p nb-snow2">✨</span>`;
+  }
+  if (fx === 'warm') {
+    return `<span class="nb-p nb-warm1">✨</span><span class="nb-p nb-warm2">🌟</span>`;
+  }
+  if (fx === 'music') {
+    return `<span class="nb-p nb-p1">🎵</span><span class="nb-p nb-p2">🎶</span>`;
+  }
+  if (fx === 'petals') {
+    return `<span class="nb-p nb-petal1">🍃</span><span class="nb-p nb-petal2">✨</span>`;
+  }
+  if (fx === 'hearts') {
+    return `<span class="nb-p nb-p1">💛</span><span class="nb-p nb-p2">✨</span>`;
+  }
+  return `<span class="nb-p nb-glow1">✨</span><span class="nb-p nb-glow2">⭐</span>`;
+}
+
+function renderVisual(item, cls = 'card-img') {
+  const key = item.animKey;
+  if (key) {
+    return `
+      <div class="nb-scene ${cls === 'zoom-img' ? 'nb-scene-zoom' : cls.includes('sm') ? 'nb-scene-sm' : ''}">
+        <img class="${cls} nb-art" src="images/${key}.jpg" alt="${item.word || item.char || ''}" loading="lazy" />
+        ${renderFxParticles(key)}
+      </div>
+    `;
   }
   if (item.img) {
     return `<img class="${cls}" src="${item.img}" alt="${item.word || item.char || ''}" loading="lazy" />`;
@@ -58,7 +100,7 @@ function renderVisual(item, cls = 'svg-illus') {
 
 function renderCountVisual(n) {
   if (!n.animKey && !n.img) return n.emoji;
-  return `<div class="num-img-row">${Array.from({ length: n.num }, () => renderVisual(n, 'svg-illus')).join('')}</div>`;
+  return `<div class="num-img-row">${Array.from({ length: n.num }, () => `<img class="num-img nb-art" src="images/${n.animKey}.jpg" alt="${n.en}" />`).join('')}</div>`;
 }
 
 let zoomAutoTimer = null;
@@ -499,7 +541,7 @@ function renderChinese() {
             .map(
               (item, i) => `
             <div class="study-card" data-idx="${i}">
-              <div class="card-visual">${renderVisual(item, 'svg-illus svg-illus-sm')}</div>
+              <div class="card-visual">${renderVisual(item, 'card-img-sm')}</div>
               <div class="char-big">${item.char}</div>
               <div class="card-sub-text">${item.wordCmn}（${item.wordYue}）</div>
               <div class="lang-btn-row">
@@ -545,7 +587,7 @@ function renderChinese() {
         total: 12,
         promptFn: (target) => `請找出「${target.char}」字`,
         speakFn: (target) => speak(`請找出 ${target.char} 字，${target.wordCmn} 的 ${target.char}`, 'cmn', null, ZH_SLOW_RATE),
-        optionVisualFn: (opt) => `<div class="char-big">${opt.char}</div><div>${renderVisual(opt, 'svg-illus svg-illus-sm')}</div>`,
+        optionVisualFn: (opt) => `<div class="char-big">${opt.char}</div><div>${renderVisual(opt, 'card-img-sm')}</div>`,
       });
     }
   }
