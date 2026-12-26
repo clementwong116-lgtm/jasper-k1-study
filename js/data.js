@@ -288,7 +288,7 @@ export const MATH_CONCEPTS_QUIZ = [
     questionYue: '邊一個蘋果嘅顏色唔同呀？',
     options: [
       { label: 'A', visual: `<img class="quiz-img" src="images/apple.jpg" alt="Red apple"/><div style="font-size:0.9rem;color:#EF476F;font-weight:700">Red 紅色</div>`, correct: false },
-      { label: 'B', visual: `<span style="font-size:3.5rem;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.1))">🍏</span><div style="font-size:0.9rem;color:#52B788;font-weight:700">Green 綠色</div>`, correct: true },
+      { label: 'B', visual: `<img class="quiz-img" src="images/green-apple.jpg" alt="Green apple"/><div style="font-size:0.9rem;color:#52B788;font-weight:700">Green 綠色</div>`, correct: true },
       { label: 'C', visual: `<img class="quiz-img" src="images/apple.jpg" alt="Red apple"/><div style="font-size:0.9rem;color:#EF476F;font-weight:700">Red 紅色</div>`, correct: false },
     ],
   },
@@ -537,7 +537,7 @@ export const MANDARIN_VOCAB_SETS = [
     setTitle: '詞彙第 1 組',
     items: [
       { word: '早上好', pinyin: 'zǎo shang hǎo', emoji: '🌅', animKey: 'sunrise' },
-      { word: '媽媽', pinyin: 'mā ma', emoji: '👩', animKey: 'girl' },
+      { word: '媽媽', pinyin: 'mā ma', emoji: '👩', animKey: 'mother' },
       { word: '耳朵', pinyin: 'ěr duo', emoji: '👂', animKey: 'ear' },
       { word: '蛋糕', pinyin: 'dàn gāo', emoji: '🍰', animKey: 'cake' },
     ],
@@ -545,8 +545,8 @@ export const MANDARIN_VOCAB_SETS = [
   {
     setTitle: '詞彙第 2 組',
     items: [
-      { word: '再見', pinyin: 'zài jiàn', emoji: '👋', animKey: 'hand' },
-      { word: '爸爸', pinyin: 'bà ba', emoji: '👨', animKey: 'person' },
+      { word: '再見', pinyin: 'zài jiàn', emoji: '👋', animKey: 'waving' },
+      { word: '爸爸', pinyin: 'bà ba', emoji: '👨', animKey: 'father' },
       { word: '鼻子', pinyin: 'bí zi', emoji: '👃', animKey: 'nose' },
       { word: '麵包', pinyin: 'miàn bāo', emoji: '🍞', animKey: 'bread' },
     ],
@@ -554,7 +554,7 @@ export const MANDARIN_VOCAB_SETS = [
   {
     setTitle: '詞彙第 3 組',
     items: [
-      { word: '老師好', pinyin: 'lǎo shī hǎo', emoji: '👩‍🏫', animKey: 'girl' },
+      { word: '老師好', pinyin: 'lǎo shī hǎo', emoji: '👩‍🏫', animKey: 'teacher' },
       { word: '哥哥', pinyin: 'gē ge', emoji: '👦', animKey: 'boy' },
       { word: '嘴巴', pinyin: 'zuǐ ba', emoji: '👄', animKey: 'mouth' },
       { word: '餅乾', pinyin: 'bǐng gān', emoji: '🍪', animKey: 'cookie' },
