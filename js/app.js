@@ -1183,18 +1183,38 @@ function renderDrawing() {
   let currentColor = '#EF476F';
   let brushSize = 18;
   let history = [];
+  let roadPaused = false;
+
+  let garageCars = [];
+  try {
+    garageCars = JSON.parse(localStorage.getItem('jasper_car_garage') || '[]');
+  } catch {
+    garageCars = [];
+  }
+
+  function saveGarage() {
+    try {
+      localStorage.setItem('jasper_car_garage', JSON.stringify(garageCars));
+    } catch {
+      // Keep recent items if storage limit is reached
+      if (garageCars.length > 6) {
+        garageCars = garageCars.slice(-6);
+        localStorage.setItem('jasper_car_garage', JSON.stringify(garageCars));
+      }
+    }
+  }
 
   const COLORS = [
-    { hex: '#EF476F', name: 'Red' },
-    { hex: '#FF9F1C', name: 'Orange' },
-    { hex: '#FFD166', name: 'Yellow' },
-    { hex: '#52B788', name: 'Green' },
-    { hex: '#4CC9F0', name: 'Blue' },
-    { hex: '#9B5DE5', name: 'Purple' },
-    { hex: '#FF6B9D', name: 'Pink' },
-    { hex: '#8B5E34', name: 'Brown' },
-    { hex: '#2D3142', name: 'Black' },
-    { hex: '#FFFFFF', name: 'Eraser' },
+    { hex: '#EF476F', name: 'Red 紅色' },
+    { hex: '#FF9F1C', name: 'Orange 橙色' },
+    { hex: '#FFD166', name: 'Yellow 黃色' },
+    { hex: '#52B788', name: 'Green 綠色' },
+    { hex: '#4CC9F0', name: 'Blue 藍色' },
+    { hex: '#9B5DE5', name: 'Purple 紫色' },
+    { hex: '#FF6B9D', name: 'Pink 粉紅色' },
+    { hex: '#8B5E34', name: 'Brown 啡色' },
+    { hex: '#2D3142', name: 'Black 黑色' },
+    { hex: '#FFFFFF', name: 'Eraser 擦膠' },
   ];
 
   mainEl.innerHTML = `
@@ -1212,18 +1232,22 @@ function renderDrawing() {
           (c, idx) => `
           <button class="car-thumb-btn ${idx === 0 ? 'active' : ''}" data-car-idx="${idx}">
             ${c.img ? `<img src="${c.img}" alt="${c.en}" />` : `<div style="font-size:2.4rem;line-height:64px">📄</div>`}
-            <span>${c.nameYue}</span>
+            <span>${c.nameZh}</span>
+            <small>${c.en}</small>
           </button>
         `
         ).join('')}
       </div>
 
       <div class="draw-workspace">
+        <div class="car-bilingual-title">
+          <div class="zh-name" id="selected-car-zh">${selectedCar.nameZh}（普通話：${selectedCar.cmn}）</div>
+          <div class="en-name" id="selected-car-en">${selectedCar.en}</div>
+        </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center">
-          <strong id="selected-car-label" style="font-size:1.2rem">${selectedCar.nameYue}</strong>
-          <button class="lang-chip chip-en" id="car-say-en">🔊 EN</button>
-          <button class="lang-chip chip-yue" id="car-say-yue">粵</button>
-          <button class="lang-chip chip-cmn" id="car-say-cmn">普</button>
+          <button class="lang-chip chip-en" id="car-say-en">🔊 English</button>
+          <button class="lang-chip chip-yue" id="car-say-yue">🔊 廣東話</button>
+          <button class="lang-chip chip-cmn" id="car-say-cmn">🔊 普通話</button>
         </div>
 
         <div class="draw-canvas-wrap" id="draw-canvas-wrap">
@@ -1244,17 +1268,39 @@ function renderDrawing() {
           <button class="brush-btn" data-size="34">粗筆</button>
           <button class="btn-3d btn-yellow btn-sm" id="btn-draw-undo">↩️ 還原</button>
           <button class="btn-3d btn-pink btn-sm" id="btn-draw-clear">🗑️ 清空</button>
-          <button class="btn-3d btn-green btn-sm" id="btn-draw-drive">🚗 開車出發！</button>
-          <button class="btn-3d btn-blue btn-sm" id="btn-draw-save">💾 儲存畫作</button>
+          <button class="btn-3d btn-blue btn-sm" id="btn-to-parking">🅿️ 放入停車場</button>
+          <button class="btn-3d btn-green btn-sm" id="btn-to-road">🛣️ 放上馬路開車</button>
+          <button class="btn-3d btn-purple btn-sm" id="btn-draw-save">💾 下載圖片</button>
         </div>
       </div>
+    </div>
+
+    <div class="garage-section">
+      <!-- Interactive Road Scene -->
+      <section class="road-world">
+        <div class="road-header">
+          <h3>🛣️ 快樂馬路（點擊車仔會發聲！）</h3>
+          <button class="btn-3d btn-yellow btn-sm" id="btn-toggle-traffic">⏸️ 全部停車 / 開車</button>
+        </div>
+        <div class="road-lanes" id="road-lanes">
+          <div class="road-lane-line"></div>
+        </div>
+      </section>
+
+      <!-- Interactive Parking Lot -->
+      <section class="parking-lot">
+        <div class="parking-header">
+          <h3>🅿️ Jasper 嘅汽車停車場</h3>
+          <span style="font-size:0.9rem;color:var(--text-muted)">畫完汽車可以泊入嚟或者隨時開出馬路！</span>
+        </div>
+        <div class="parking-grid" id="parking-grid"></div>
+      </section>
     </div>
   `;
 
   const canvas = document.getElementById('draw-canvas');
   const ctx = canvas.getContext('2d');
   const overlay = document.getElementById('draw-template-overlay');
-  const canvasWrap = document.getElementById('draw-canvas-wrap');
 
   function clearCanvas() {
     ctx.fillStyle = '#FFFFFF';
@@ -1262,6 +1308,150 @@ function renderDrawing() {
     history = [canvas.toDataURL()];
   }
   clearCanvas();
+
+  function exportArtworkThumb() {
+    const out = document.createElement('canvas');
+    out.width = 240;
+    out.height = 240;
+    const octx = out.getContext('2d');
+    octx.drawImage(canvas, 0, 0, out.width, out.height);
+    if (selectedCar.img && !overlay.classList.contains('hidden')) {
+      octx.globalCompositeOperation = 'multiply';
+      if (drawMode === 'trace') octx.globalAlpha = 0.35;
+      octx.drawImage(overlay, 0, 0, out.width, out.height);
+    }
+    return out.toDataURL('image/jpeg', 0.86);
+  }
+
+  function exportFullPng() {
+    const out = document.createElement('canvas');
+    out.width = canvas.width;
+    out.height = canvas.height;
+    const octx = out.getContext('2d');
+    octx.drawImage(canvas, 0, 0);
+    if (selectedCar.img && !overlay.classList.contains('hidden')) {
+      octx.globalCompositeOperation = 'multiply';
+      if (drawMode === 'trace') octx.globalAlpha = 0.35;
+      octx.drawImage(overlay, 0, 0, out.width, out.height);
+    }
+    return out.toDataURL('image/png');
+  }
+
+  function renderGarageViews() {
+    const roadEl = document.getElementById('road-lanes');
+    const parkEl = document.getElementById('parking-grid');
+
+    const roadCars = garageCars.filter((c) => c.location === 'road');
+    const parkedCars = garageCars.filter((c) => c.location === 'parking');
+
+    if (!roadCars.length) {
+      roadEl.innerHTML = `<div class="road-lane-line"></div><div class="garage-empty" style="color:#FFF;font-weight:700;padding-top:46px">馬路仲未有車行駛，畫完撳「🛣️ 放上馬路開車」或者喺停車場開出嚟啦！</div>`;
+    } else {
+      roadEl.innerHTML = `
+        <div class="road-lane-line"></div>
+        ${roadCars
+          .map(
+            (car, idx) => `
+          <div class="road-car-track">
+            <div class="road-car-mover ${roadPaused ? 'paused' : ''}" style="animation-duration:${7.5 + (idx % 3) * 2}s;animation-delay:-${idx * 1.6}s">
+              <div class="road-car-card" data-say-car="${car.uid}">
+                <img src="${car.dataUrl}" alt="${car.en}" />
+                <div class="road-car-info">
+                  <strong>${car.nameZh}</strong>
+                  <small>${car.en}</small>
+                  <div class="road-car-actions">
+                    <button class="mini-btn mini-btn-park" data-move-park="${car.uid}">🅿️ 泊車</button>
+                    <button class="mini-btn mini-btn-del" data-del-car="${car.uid}">🗑️</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+          )
+          .join('')}
+      `;
+    }
+
+    if (!parkedCars.length) {
+      parkEl.innerHTML = `<div class="garage-empty">停車場暫時空置，畫完車仔撳「🅿️ 放入停車場」就可以泊好喺度！</div>`;
+    } else {
+      parkEl.innerHTML = parkedCars
+        .map(
+          (car, idx) => `
+        <div class="parking-bay">
+          <span class="bay-badge">P${idx + 1}</span>
+          <img src="${car.dataUrl}" alt="${car.en}" />
+          <strong>${car.nameZh}</strong>
+          <small style="color:var(--blue-dark);font-weight:700">${car.en}</small>
+          <div class="lang-btn-row">
+            <button class="lang-chip chip-en" data-car-lang="en" data-car-text="${car.en}">EN</button>
+            <button class="lang-chip chip-yue" data-car-lang="yue" data-car-text="${car.nameZh}">粵</button>
+            <button class="lang-chip chip-cmn" data-car-lang="cmn" data-car-text="${car.cmn}">普</button>
+          </div>
+          <div class="road-car-actions" style="margin-top:4px">
+            <button class="mini-btn mini-btn-drive" data-move-road="${car.uid}">🛣️ 開出馬路</button>
+            <button class="mini-btn mini-btn-del" data-del-car="${car.uid}">🗑️</button>
+          </div>
+        </div>
+      `
+        )
+        .join('');
+    }
+
+    // Bind road & parking interactions
+    document.querySelectorAll('[data-say-car]').forEach((card) => {
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        const found = garageCars.find((c) => c.uid === card.dataset.sayCar);
+        if (found) {
+          playChime('pop');
+          speak(`${found.en}!`, 'en');
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-car-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => speak(btn.dataset.carText, btn.dataset.carLang));
+    });
+
+    document.querySelectorAll('[data-move-road]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const found = garageCars.find((c) => c.uid === btn.dataset.moveRoad);
+        if (found) {
+          found.location = 'road';
+          saveGarage();
+          renderGarageViews();
+          playChime('success');
+          speak(`${found.en}! Vroom vroom!`, 'en');
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-move-park]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const found = garageCars.find((c) => c.uid === btn.dataset.movePark);
+        if (found) {
+          found.location = 'parking';
+          saveGarage();
+          renderGarageViews();
+          playChime('pop');
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-del-car]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        garageCars = garageCars.filter((c) => c.uid !== btn.dataset.delCar);
+        saveGarage();
+        renderGarageViews();
+      });
+    });
+  }
+
+  renderGarageViews();
 
   function getPos(e) {
     const rect = canvas.getBoundingClientRect();
@@ -1317,7 +1507,8 @@ function renderDrawing() {
       document.querySelectorAll('.car-thumb-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       selectedCar = CAR_TEMPLATES[Number(btn.dataset.carIdx)];
-      document.getElementById('selected-car-label').textContent = selectedCar.nameYue;
+      document.getElementById('selected-car-zh').textContent = `${selectedCar.nameZh}（普通話：${selectedCar.cmn}）`;
+      document.getElementById('selected-car-en').textContent = selectedCar.en;
       if (selectedCar.img) {
         overlay.src = selectedCar.img;
         overlay.classList.remove('hidden');
@@ -1343,9 +1534,9 @@ function renderDrawing() {
     overlay.classList.add('tracing-mode');
   });
 
-  // Speech buttons
+  // Trilingual Speech buttons
   document.getElementById('car-say-en').onclick = () => speak(selectedCar.en, 'en');
-  document.getElementById('car-say-yue').onclick = () => speak(selectedCar.nameYue, 'yue');
+  document.getElementById('car-say-yue').onclick = () => speak(selectedCar.nameZh, 'yue');
   document.getElementById('car-say-cmn').onclick = () => speak(selectedCar.cmn, 'cmn');
 
   // Colors & Brush sizes
@@ -1364,7 +1555,7 @@ function renderDrawing() {
     });
   });
 
-  // Undo, Clear, Drive Animation, Save
+  // Undo, Clear, Add to Parking / Road, Save
   document.getElementById('btn-draw-undo').addEventListener('click', () => {
     if (history.length <= 1) return;
     history.pop();
@@ -1378,30 +1569,47 @@ function renderDrawing() {
 
   document.getElementById('btn-draw-clear').addEventListener('click', clearCanvas);
 
-  document.getElementById('btn-draw-drive').addEventListener('click', () => {
-    canvasWrap.classList.toggle('driving');
-    const driving = canvasWrap.classList.contains('driving');
-    if (driving) {
-      playChime('success');
+  function addArtworkToGarage(location) {
+    const item = {
+      uid: `car_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      id: selectedCar.id,
+      nameZh: selectedCar.nameZh,
+      en: selectedCar.en,
+      cmn: selectedCar.cmn,
+      location,
+      dataUrl: exportArtworkThumb(),
+    };
+    garageCars.unshift(item);
+    saveGarage();
+    renderGarageViews();
+    addStars(2);
+    playChime('success');
+    if (location === 'road') {
       speak(`${selectedCar.en}! Vroom vroom!`, 'en');
-      addStars(1);
+    } else {
+      speak(`${selectedCar.nameZh} 泊好車啦！`, 'yue');
     }
+  }
+
+  document.getElementById('btn-to-parking').addEventListener('click', () => {
+    addArtworkToGarage('parking');
+    document.querySelector('.parking-lot').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  document.getElementById('btn-to-road').addEventListener('click', () => {
+    addArtworkToGarage('road');
+    document.querySelector('.road-world').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  document.getElementById('btn-toggle-traffic').addEventListener('click', () => {
+    roadPaused = !roadPaused;
+    renderGarageViews();
   });
 
   document.getElementById('btn-draw-save').addEventListener('click', () => {
-    const out = document.createElement('canvas');
-    out.width = canvas.width;
-    out.height = canvas.height;
-    const octx = out.getContext('2d');
-    octx.drawImage(canvas, 0, 0);
-    if (selectedCar.img && !overlay.classList.contains('hidden')) {
-      octx.globalCompositeOperation = 'multiply';
-      if (drawMode === 'trace') octx.globalAlpha = 0.35;
-      octx.drawImage(overlay, 0, 0, out.width, out.height);
-    }
     const link = document.createElement('a');
     link.download = `jasper-${selectedCar.id}.png`;
-    link.href = out.toDataURL('image/png');
+    link.href = exportFullPng();
     link.click();
     showCelebration('好靚嘅畫作呀 Jasper！ 🎨', '你完成咗自己嘅汽車畫作，仲得到星星獎勵！');
     addStars(2);
