@@ -25,6 +25,7 @@ import {
   playChime,
   launchConfetti,
   getVoicesState,
+  getSortedVoicesForLang,
   setVoiceByURI,
   setSpeechRate,
 } from './speech.js';
@@ -171,16 +172,15 @@ function setupModals() {
 
 function populateVoiceSelectors(voices, selected) {
   const configs = [
-    { id: 'select-voice-en', key: 'en', filter: (v) => /^en/i.test(v.lang) },
-    { id: 'select-voice-yue', key: 'yue', filter: (v) => /zh[-_]HK|yue|Cantonese/i.test(v.lang + v.name) },
-    { id: 'select-voice-cmn', key: 'cmn', filter: (v) => /zh[-_](CN|TW)|cmn|Mandarin/i.test(v.lang + v.name) },
+    { id: 'select-voice-en', key: 'en' },
+    { id: 'select-voice-yue', key: 'yue' },
+    { id: 'select-voice-cmn', key: 'cmn' },
   ];
 
-  configs.forEach(({ id, key, filter }) => {
+  configs.forEach(({ id, key }) => {
     const sel = document.getElementById(id);
     if (!sel) return;
-    const filtered = voices.filter(filter);
-    const list = filtered.length ? filtered : voices;
+    const list = getSortedVoicesForLang(voices, key);
     sel.innerHTML = list
       .map(
         (v) =>
