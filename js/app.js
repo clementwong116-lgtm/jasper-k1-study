@@ -29,6 +29,7 @@ import {
   setVoiceByURI,
   setSpeechRate,
 } from './speech.js';
+import { getIllustrationSvg } from './illustrations.js';
 
 const mainEl = document.getElementById('main-content');
 const btnHome = document.getElementById('btn-home');
@@ -43,7 +44,11 @@ const zoomTitle = document.getElementById('zoom-title');
 const zoomSub = document.getElementById('zoom-sub');
 const zoomActions = document.getElementById('zoom-actions');
 
-function renderVisual(item, cls = 'card-img') {
+function renderVisual(item, cls = 'svg-illus') {
+  if (item.animKey) {
+    const svg = getIllustrationSvg(item.animKey, cls);
+    if (svg) return svg;
+  }
   if (item.img) {
     return `<img class="${cls}" src="${item.img}" alt="${item.word || item.char || ''}" loading="lazy" />`;
   }
@@ -51,8 +56,8 @@ function renderVisual(item, cls = 'card-img') {
 }
 
 function renderCountVisual(n) {
-  if (!n.img) return n.emoji;
-  return `<div class="num-img-row">${Array.from({ length: n.num }, () => `<img class="num-img" src="${n.img}" alt="${n.en}" />`).join('')}</div>`;
+  if (!n.animKey && !n.img) return n.emoji;
+  return `<div class="num-img-row">${Array.from({ length: n.num }, () => renderVisual(n, 'svg-illus')).join('')}</div>`;
 }
 
 let zoomAutoTimer = null;
@@ -483,7 +488,7 @@ function renderChinese() {
             .map(
               (item, i) => `
             <div class="study-card" data-idx="${i}">
-              <div class="card-visual">${renderVisual(item, 'card-img-sm')}</div>
+              <div class="card-visual">${renderVisual(item, 'svg-illus svg-illus-sm')}</div>
               <div class="char-big">${item.char}</div>
               <div class="card-sub-text">${item.wordCmn}（${item.wordYue}）</div>
               <div class="lang-btn-row">
@@ -529,7 +534,7 @@ function renderChinese() {
         total: 12,
         promptFn: (target) => `請找出「${target.char}」字`,
         speakFn: (target) => speak(`請找出 ${target.char} 字，${target.wordCmn} 的 ${target.char}`, 'cmn', null, ZH_SLOW_RATE),
-        optionVisualFn: (opt) => `<div class="char-big">${opt.char}</div><div>${renderVisual(opt, 'card-img-sm')}</div>`,
+        optionVisualFn: (opt) => `<div class="char-big">${opt.char}</div><div>${renderVisual(opt, 'svg-illus svg-illus-sm')}</div>`,
       });
     }
   }
