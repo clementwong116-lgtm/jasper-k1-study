@@ -7,6 +7,11 @@ const state = {
     yue: null,
     cmn: null,
   },
+  userPinned: {
+    en: false,
+    yue: false,
+    cmn: false,
+  },
   rate: 0.85,
   audioCtx: null,
 };
@@ -113,38 +118,52 @@ export function launchConfetti() {
   tick();
 }
 
+const ROBOTIC_VOICES_RE = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Fred|Good News|Jester|Junior|Organ|Ralph|Superstar|Trinoids|Whisper|Wobble|Zarvox|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley/i;
+
+export function scoreVoice(v, langKey) {
+  let score = 0;
+  const name = v.name || '';
+  const lang = v.lang || '';
+
+  if (ROBOTIC_VOICES_RE.test(name)) score -= 200;
+  if (/Natural|Neural|Online/i.test(name)) score += 120;
+  if (/Premium/i.test(name)) score += 100;
+  if (/Enhanced/i.test(name)) score += 90;
+  if (/Siri/i.test(name)) score += 85;
+  if (/Google UK English Female|Google US English/i.test(name)) score += 80;
+  else if (/Google/i.test(name)) score += 70;
+
+  if (langKey === 'en') {
+    if (/Libby|Sonia|Jenny|Aria|Ava|Allison|Samantha|Serena|Kate|Karen|Moira/i.test(name)) score += 35;
+    if (/en[-_]GB/i.test(lang)) score += 15;
+    else if (/en[-_]US/i.test(lang)) score += 12;
+  } else if (langKey === 'yue') {
+    if (/HiuGaai|HiuMaan|WanLung|Sinji|Sin-Ji/i.test(name)) score += 35;
+    if (/zh[-_]HK|yue/i.test(lang)) score += 15;
+  } else if (langKey === 'cmn') {
+    if (/Xiaoxiao|Xiaoyi|Yunxi|Lili|Tingting|Ting-Ting|Meijia/i.test(name)) score += 35;
+    if (/zh[-_]CN/i.test(lang)) score += 15;
+    else if (/zh[-_]TW/i.test(lang)) score += 10;
+  }
+
+  return score;
+}
+
+export function getSortedVoicesForLang(voices, langKey) {
+  const matchers = {
+    en: (v) => /^en/i.test(v.lang),
+    yue: (v) => /zh[-_]HK|yue|Cantonese/i.test(`${v.lang} ${v.name}`),
+    cmn: (v) => /zh[-_](CN|TW)|cmn|Mandarin/i.test(`${v.lang} ${v.name}`),
+  };
+  const filtered = voices.filter(matchers[langKey] || (() => true));
+  const pool = filtered.length ? filtered : voices;
+  return [...pool].sort((a, b) => scoreVoice(b, langKey) - scoreVoice(a, langKey));
+}
+
 function pickBestVoice(voices, langKey) {
   if (!voices.length) return null;
-  if (langKey === 'en') {
-    return (
-      voices.find((v) => /en[-_]GB/i.test(v.lang) && /Daniel|Kate|Serena|Google/i.test(v.name)) ||
-      voices.find((v) => /en[-_]GB/i.test(v.lang)) ||
-      voices.find((v) => /en[-_]US/i.test(v.lang)) ||
-      voices.find((v) => /^en/i.test(v.lang)) ||
-      null
-    );
-  }
-  if (langKey === 'yue') {
-    return (
-      voices.find((v) => /zh[-_]HK/i.test(v.lang) && /Sinji|Sin-Ji|Google/i.test(v.name)) ||
-      voices.find((v) => /zh[-_]HK/i.test(v.lang)) ||
-      voices.find((v) => /yue/i.test(v.lang)) ||
-      voices.find((v) => /Cantonese|廣東|粵/i.test(v.name)) ||
-      null
-    );
-  }
-  if (langKey === 'cmn') {
-    const cmnVoices = voices.filter((v) => /zh[-_](CN|TW)/i.test(v.lang));
-    return (
-      cmnVoices.find((v) => /Natural|Xiaoxiao|Yunxi|Enhanced|Premium/i.test(v.name)) ||
-      cmnVoices.find((v) => /zh[-_]CN/i.test(v.lang) && /Tingting|Ting-Ting|Google/i.test(v.name)) ||
-      cmnVoices.find((v) => /zh[-_]CN/i.test(v.lang)) ||
-      cmnVoices[0] ||
-      voices.find((v) => /^zh/i.test(v.lang)) ||
-      null
-    );
-  }
-  return null;
+  const sorted = getSortedVoicesForLang(voices, langKey);
+  return sorted[0] || null;
 }
 
 export function initSpeech(onVoicesReady) {
@@ -154,9 +173,18 @@ export function initSpeech(onVoicesReady) {
     const voices = window.speechSynthesis.getVoices();
     if (!voices.length) return;
     state.voices = voices;
-    if (!state.selected.en) state.selected.en = pickBestVoice(voices, 'en');
-    if (!state.selected.yue) state.selected.yue = pickBestVoice(voices, 'yue');
-    if (!state.selected.cmn) state.selected.cmn = pickBestVoice(voices, 'cmn');
+
+    ['en', 'yue', 'cmn'].forEach((k) => {
+      const savedUri = localStorage.getItem(`jasper_voice_${k}`);
+      const savedMatch = savedUri ? voices.find((v) => v.voiceURI === savedUri) : null;
+      if (savedMatch) {
+        state.selected[k] = savedMatch;
+        state.userPinned[k] = true;
+      } else if (!state.userPinned[k]) {
+        state.selected[k] = pickBestVoice(voices, k);
+      }
+    });
+
     if (onVoicesReady) onVoicesReady(voices, state.selected);
   }
 
@@ -170,7 +198,11 @@ export function getVoicesState() {
 
 export function setVoiceByURI(langKey, uri) {
   const found = state.voices.find((v) => v.voiceURI === uri);
-  if (found) state.selected[langKey] = found;
+  if (found) {
+    state.selected[langKey] = found;
+    state.userPinned[langKey] = true;
+    localStorage.setItem(`jasper_voice_${langKey}`, uri);
+  }
 }
 
 export function setSpeechRate(rate) {
@@ -202,7 +234,7 @@ export function speak(text, langKey = 'en', onEnd, rateOverride = null) {
     utter.lang = voice.lang;
   }
   utter.rate = rateOverride !== null ? rateOverride : state.rate;
-  utter.pitch = 1.05; // Slightly warm/cheerful for kids
+  utter.pitch = 1.0; // Natural human pitch without robotic distortion
 
   utter.onend = () => {
     if (onEnd) onEnd();
