@@ -682,6 +682,19 @@ export const SONGS_AND_RHYMES = [
   },
 ];
 
+export const CAR_TEMPLATES = [
+  { id: 'monster-truck', nameYue: 'Monster Truck 巨輪越野車', en: 'Monster Truck', cmn: '大腳怪獸卡車', img: 'images/cars/monster-truck.jpg' },
+  { id: 'fire-truck', nameYue: '消防車', en: 'Fire Truck', cmn: '消防車', img: 'images/cars/fire-truck.jpg' },
+  { id: 'police-car', nameYue: '警車', en: 'Police Car', cmn: '警車', img: 'images/cars/police-car.jpg' },
+  { id: 'school-bus', nameYue: '校巴', en: 'School Bus', cmn: '校車', img: 'images/cars/school-bus.jpg' },
+  { id: 'race-car', nameYue: '賽車', en: 'Racing Car', cmn: '賽車', img: 'images/cars/race-car.jpg' },
+  { id: 'excavator', nameYue: '挖土機', en: 'Excavator', cmn: '挖掘機', img: 'images/cars/excavator.jpg' },
+  { id: 'dump-truck', nameYue: '泥頭車', en: 'Dump Truck', cmn: '自卸卡車', img: 'images/cars/dump-truck.jpg' },
+  { id: 'ambulance', nameYue: '救護車', en: 'Ambulance', cmn: '救護車', img: 'images/cars/ambulance.jpg' },
+  { id: 'cement-mixer', nameYue: '攪拌車', en: 'Cement Mixer', cmn: '水泥攪拌車', img: 'images/cars/cement-mixer.jpg' },
+  { id: 'blank', nameYue: '自由畫畫', en: 'Free Drawing', cmn: '自由畫畫', img: null },
+];
+
 export const COMMON_KNOWLEDGE_UNITS = [
   {
     unit: '1. 自我認識',
