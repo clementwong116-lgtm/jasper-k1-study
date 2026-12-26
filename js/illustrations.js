@@ -2,7 +2,7 @@
 // Each illustration performs an action logically tied to its subject.
 
 function wrap(inner, cls = 'svg-illus') {
-  return `<svg class="${cls}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+  return `<svg class="${cls}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><g filter="url(#k1Shadow)">${inner}</g></svg>`;
 }
 
 const SVGS = {
@@ -10,7 +10,7 @@ const SVGS = {
     wrap(`
       <path d="M60 32 C60 20, 68 15, 72 16" stroke="#7F4F24" stroke-width="5" stroke-linecap="round" fill="none"/>
       <path class="a-breeze" d="M62 26 C74 14, 90 18, 84 30 C76 34, 66 32, 62 26 Z" fill="#52B788" stroke="#368F66" stroke-width="2"/>
-      <path d="M60 34 C40 28, 22 44, 24 68 C26 92, 44 104, 60 98 C76 104, 94 92, 96 68 C98 44, 80 28, 60 34 Z" fill="#EF476F" stroke="#C42B50" stroke-width="3"/>
+      <path d="M60 34 C40 28, 22 44, 24 68 C26 92, 44 104, 60 98 C76 104, 94 92, 96 68 C98 44, 80 28, 60 34 Z" fill="url(#gradApple)" stroke="#B81D43" stroke-width="3"/>
       <path class="a-sheen" d="M36 48 Q42 38, 52 40" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.8"/>
       <circle class="a-twinkle-1" cx="84" cy="40" r="3" fill="#FFD166"/>
     `),
@@ -23,7 +23,7 @@ const SVGS = {
       </g>
       <path d="M36 72 L24 92" stroke="#FFD6BA" stroke-width="10" stroke-linecap="round"/>
       <rect x="40" y="68" width="40" height="34" rx="12" fill="#4CC9F0" stroke="#2A9DC2" stroke-width="3"/>
-      <circle cx="60" cy="44" r="24" fill="#FFD6BA" stroke="#E0A988" stroke-width="2.5"/>
+      <circle cx="60" cy="44" r="24" fill="url(#gradSkin)" stroke="#E0A988" stroke-width="2.5"/>
       <path d="M36 38 C36 18, 84 18, 84 38 C76 28, 44 28, 36 38 Z" fill="#5E3A24"/>
       <g class="a-blink">
         <circle cx="51" cy="44" r="3.2" fill="#2D3142"/>
@@ -44,7 +44,7 @@ const SVGS = {
       <path d="M38 68 L82 68 L88 104 L32 104 Z" rx="10" fill="#FF6B9D" stroke="#D64173" stroke-width="3"/>
       <circle cx="32" cy="36" r="10" fill="#5E3A24"/>
       <circle cx="88" cy="36" r="10" fill="#5E3A24"/>
-      <circle cx="60" cy="44" r="24" fill="#FFD6BA" stroke="#E0A988" stroke-width="2.5"/>
+      <circle cx="60" cy="44" r="24" fill="url(#gradSkin)" stroke="#E0A988" stroke-width="2.5"/>
       <path d="M36 38 C38 18, 82 18, 84 38 C74 30, 46 30, 36 38 Z" fill="#5E3A24"/>
       <g class="a-blink">
         <circle cx="51" cy="44" r="3.2" fill="#2D3142"/>
@@ -126,8 +126,8 @@ const SVGS = {
   fish: () =>
     wrap(`
       <g class="a-swim">
-        <polygon class="a-tail-swish" points="82,62 106,44 106,80" fill="#FF9F1C" stroke="#D97D00" stroke-width="3" stroke-linejoin="round"/>
-        <ellipse cx="56" cy="62" rx="32" ry="22" fill="#4CC9F0" stroke="#2A9DC2" stroke-width="3"/>
+        <polygon class="a-tail-swish" points="82,62 106,44 106,80" fill="url(#gradGold)" stroke="#D97D00" stroke-width="3" stroke-linejoin="round"/>
+        <ellipse cx="56" cy="62" rx="32" ry="22" fill="url(#gradBlue)" stroke="#2A9DC2" stroke-width="3"/>
         <path d="M48 40 Q58 24 68 42" fill="#FF9F1C" stroke="#D97D00" stroke-width="2.5"/>
         <path class="a-flap" d="M52 64 Q64 56 64 72 Z" fill="#FFD166" stroke="#D97D00" stroke-width="2"/>
         <g class="a-blink">
@@ -373,7 +373,7 @@ const SVGS = {
           return `<line x1="60" y1="12" x2="60" y2="24" stroke="#FF9F1C" stroke-width="6" stroke-linecap="round" transform="rotate(${a} 60 60)"/>`;
         }).join('')}
       </g>
-      <circle cx="60" cy="60" r="28" fill="#FFD166" stroke="#FF9F1C" stroke-width="3.5"/>
+      <circle cx="60" cy="60" r="28" fill="url(#gradGold)" stroke="#FF9F1C" stroke-width="3.5"/>
       <g class="a-blink">
         <circle cx="50" cy="56" r="3.2" fill="#2D3142"/>
         <circle cx="70" cy="56" r="3.2" fill="#2D3142"/>
@@ -526,7 +526,7 @@ const SVGS = {
 
   star: () =>
     wrap(`
-      <polygon class="a-twinkle-1" points="60,16 72,44 102,46 78,66 86,96 60,80 34,96 42,66 18,46 48,44" fill="#FFD166" stroke="#FF9F1C" stroke-width="3.5" stroke-linejoin="round"/>
+      <polygon class="a-twinkle-1" points="60,16 72,44 102,46 78,66 86,96 60,80 34,96 42,66 18,46 48,44" fill="url(#gradGold)" stroke="#FF9F1C" stroke-width="3.5" stroke-linejoin="round"/>
       <circle cx="52" cy="56" r="3" fill="#2D3142"/>
       <circle cx="68" cy="56" r="3" fill="#2D3142"/>
       <path d="M55 64 Q60 69 65 64" stroke="#2D3142" stroke-width="2.5" fill="none" stroke-linecap="round"/>
