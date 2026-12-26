@@ -17,6 +17,7 @@ import {
   OFFICIAL_DEC_CHINESE_QUIZZES,
   OFFICIAL_NOV_CHINESE_QUIZZES,
   OFFICIAL_OCT_CHINESE_QUIZZES,
+  CAR_TEMPLATES,
   COMMON_KNOWLEDGE_UNITS,
 } from './data.js';
 import {
@@ -230,6 +231,9 @@ function navigate(view) {
     case 'school-links':
       renderSchoolLinks();
       break;
+    case 'drawing':
+      renderDrawing();
+      break;
     default:
       renderHome();
   }
@@ -307,6 +311,13 @@ function renderHome() {
         <h3>學校官方溫習連結</h3>
         <p>York 12/11–12/18 評估影片與網上練習</p>
         <span class="card-tag">15個官方資源</span>
+      </div>
+
+      <div class="module-card bg-orange" data-nav="drawing">
+        <div class="card-emoji">🎨</div>
+        <h3>汽車畫畫室</h3>
+        <p>Monster Truck、消防車、警車填色與描線</p>
+        <span class="card-tag">9款汽車範本</span>
       </div>
     </section>
   `;
@@ -1121,6 +1132,238 @@ function renderSchoolLinks() {
       ).join('')}
     </div>
   `;
+}
+
+// ==================== 9. CAR DRAWING & COLORING STUDIO ====================
+function renderDrawing() {
+  let selectedCar = CAR_TEMPLATES[0];
+  let drawMode = 'color'; // 'color' (bold outline on top) or 'trace' (faded guide)
+  let currentColor = '#EF476F';
+  let brushSize = 18;
+  let history = [];
+
+  const COLORS = [
+    { hex: '#EF476F', name: 'Red' },
+    { hex: '#FF9F1C', name: 'Orange' },
+    { hex: '#FFD166', name: 'Yellow' },
+    { hex: '#52B788', name: 'Green' },
+    { hex: '#4CC9F0', name: 'Blue' },
+    { hex: '#9B5DE5', name: 'Purple' },
+    { hex: '#FF6B9D', name: 'Pink' },
+    { hex: '#8B5E34', name: 'Brown' },
+    { hex: '#2D3142', name: 'Black' },
+    { hex: '#FFFFFF', name: 'Eraser' },
+  ];
+
+  mainEl.innerHTML = `
+    <div class="section-header">
+      <h2 class="section-title">🎨 小畫家・汽車畫畫室</h2>
+      <div class="tab-group">
+        <button class="tab-btn active" id="mode-color">🖍️ 填色模式 (線條保護)</button>
+        <button class="tab-btn" id="mode-trace">✏️ 描線練習 (跟住畫)</button>
+      </div>
+    </div>
+
+    <div class="draw-studio">
+      <div class="car-picker-row" id="car-picker-row">
+        ${CAR_TEMPLATES.map(
+          (c, idx) => `
+          <button class="car-thumb-btn ${idx === 0 ? 'active' : ''}" data-car-idx="${idx}">
+            ${c.img ? `<img src="${c.img}" alt="${c.en}" />` : `<div style="font-size:2.4rem;line-height:64px">📄</div>`}
+            <span>${c.nameYue}</span>
+          </button>
+        `
+        ).join('')}
+      </div>
+
+      <div class="draw-workspace">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center">
+          <strong id="selected-car-label" style="font-size:1.2rem">${selectedCar.nameYue}</strong>
+          <button class="lang-chip chip-en" id="car-say-en">🔊 EN</button>
+          <button class="lang-chip chip-yue" id="car-say-yue">粵</button>
+          <button class="lang-chip chip-cmn" id="car-say-cmn">普</button>
+        </div>
+
+        <div class="draw-canvas-wrap" id="draw-canvas-wrap">
+          <canvas id="draw-canvas" width="600" height="600"></canvas>
+          <img id="draw-template-overlay" class="draw-template-overlay" src="${selectedCar.img || ''}" alt="${selectedCar.en}" />
+        </div>
+
+        <div class="draw-toolbar">
+          ${COLORS.map(
+            (col, i) =>
+              `<button class="color-swatch ${i === 0 ? 'active' : ''}" data-col="${col.hex}" title="${col.name}" style="background:${col.hex}${col.hex === '#FFFFFF' ? ';border:2px dashed #999' : ''}"></button>`
+          ).join('')}
+        </div>
+
+        <div class="draw-toolbar">
+          <button class="brush-btn" data-size="8">幼筆</button>
+          <button class="brush-btn active" data-size="18">中筆</button>
+          <button class="brush-btn" data-size="34">粗筆</button>
+          <button class="btn-3d btn-yellow btn-sm" id="btn-draw-undo">↩️ 還原</button>
+          <button class="btn-3d btn-pink btn-sm" id="btn-draw-clear">🗑️ 清空</button>
+          <button class="btn-3d btn-green btn-sm" id="btn-draw-drive">🚗 開車出發！</button>
+          <button class="btn-3d btn-blue btn-sm" id="btn-draw-save">💾 儲存畫作</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const canvas = document.getElementById('draw-canvas');
+  const ctx = canvas.getContext('2d');
+  const overlay = document.getElementById('draw-template-overlay');
+  const canvasWrap = document.getElementById('draw-canvas-wrap');
+
+  function clearCanvas() {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    history = [canvas.toDataURL()];
+  }
+  clearCanvas();
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: ((clientX - rect.left) / rect.width) * canvas.width,
+      y: ((clientY - rect.top) / rect.height) * canvas.height,
+    };
+  }
+
+  let drawing = false;
+  function startDraw(e) {
+    e.preventDefault();
+    drawing = true;
+    const { x, y } = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = currentColor;
+    ctx.lineWidth = brushSize;
+    ctx.lineTo(x + 0.01, y + 0.01);
+    ctx.stroke();
+  }
+
+  function moveDraw(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    const { x, y } = getPos(e);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+  }
+
+  function endDraw() {
+    if (!drawing) return;
+    drawing = false;
+    ctx.closePath();
+    if (history.length > 20) history.shift();
+    history.push(canvas.toDataURL());
+  }
+
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', moveDraw);
+  window.addEventListener('mouseup', endDraw);
+  canvas.addEventListener('touchstart', startDraw, { passive: false });
+  canvas.addEventListener('touchmove', moveDraw, { passive: false });
+  window.addEventListener('touchend', endDraw);
+
+  // Car template switching
+  document.querySelectorAll('.car-thumb-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.car-thumb-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedCar = CAR_TEMPLATES[Number(btn.dataset.carIdx)];
+      document.getElementById('selected-car-label').textContent = selectedCar.nameYue;
+      if (selectedCar.img) {
+        overlay.src = selectedCar.img;
+        overlay.classList.remove('hidden');
+      } else {
+        overlay.classList.add('hidden');
+      }
+      clearCanvas();
+      speak(selectedCar.en, 'en');
+    });
+  });
+
+  // Modes
+  document.getElementById('mode-color').addEventListener('click', () => {
+    drawMode = 'color';
+    document.getElementById('mode-color').classList.add('active');
+    document.getElementById('mode-trace').classList.remove('active');
+    overlay.classList.remove('tracing-mode');
+  });
+  document.getElementById('mode-trace').addEventListener('click', () => {
+    drawMode = 'trace';
+    document.getElementById('mode-trace').classList.add('active');
+    document.getElementById('mode-color').classList.remove('active');
+    overlay.classList.add('tracing-mode');
+  });
+
+  // Speech buttons
+  document.getElementById('car-say-en').onclick = () => speak(selectedCar.en, 'en');
+  document.getElementById('car-say-yue').onclick = () => speak(selectedCar.nameYue, 'yue');
+  document.getElementById('car-say-cmn').onclick = () => speak(selectedCar.cmn, 'cmn');
+
+  // Colors & Brush sizes
+  document.querySelectorAll('.color-swatch').forEach((sw) => {
+    sw.addEventListener('click', () => {
+      document.querySelectorAll('.color-swatch').forEach((s) => s.classList.remove('active'));
+      sw.classList.add('active');
+      currentColor = sw.dataset.col;
+    });
+  });
+  document.querySelectorAll('.brush-btn').forEach((bb) => {
+    bb.addEventListener('click', () => {
+      document.querySelectorAll('.brush-btn').forEach((b) => b.classList.remove('active'));
+      bb.classList.add('active');
+      brushSize = Number(bb.dataset.size);
+    });
+  });
+
+  // Undo, Clear, Drive Animation, Save
+  document.getElementById('btn-draw-undo').addEventListener('click', () => {
+    if (history.length <= 1) return;
+    history.pop();
+    const img = new Image();
+    img.onload = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+    };
+    img.src = history[history.length - 1];
+  });
+
+  document.getElementById('btn-draw-clear').addEventListener('click', clearCanvas);
+
+  document.getElementById('btn-draw-drive').addEventListener('click', () => {
+    canvasWrap.classList.toggle('driving');
+    const driving = canvasWrap.classList.contains('driving');
+    if (driving) {
+      playChime('success');
+      speak(`${selectedCar.en}! Vroom vroom!`, 'en');
+      addStars(1);
+    }
+  });
+
+  document.getElementById('btn-draw-save').addEventListener('click', () => {
+    const out = document.createElement('canvas');
+    out.width = canvas.width;
+    out.height = canvas.height;
+    const octx = out.getContext('2d');
+    octx.drawImage(canvas, 0, 0);
+    if (selectedCar.img && !overlay.classList.contains('hidden')) {
+      octx.globalCompositeOperation = 'multiply';
+      if (drawMode === 'trace') octx.globalAlpha = 0.35;
+      octx.drawImage(overlay, 0, 0, out.width, out.height);
+    }
+    const link = document.createElement('a');
+    link.download = `jasper-${selectedCar.id}.png`;
+    link.href = out.toDataURL('image/png');
+    link.click();
+    showCelebration('好靚嘅畫作呀 Jasper！ 🎨', '你完成咗自己嘅汽車畫作，仲得到星星獎勵！');
+    addStars(2);
+  });
 }
 
 // ==================== SHARED LISTEN QUIZ HELPER ====================
