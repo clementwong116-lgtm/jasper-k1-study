@@ -1407,6 +1407,253 @@ textarea {
   border-color: var(--green);
 }
 
+.car-bilingual-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.car-bilingual-title .zh-name {
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: var(--text-dark);
+}
+
+.car-bilingual-title .en-name {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--blue-dark);
+}
+
+.car-thumb-btn small {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* Interactive Driving Road & Parking Lot */
+.garage-section {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.road-world {
+  background: linear-gradient(180deg, #BDE8FA 0%, #D9F2FF 48%, #7ED957 48%, #63C132 58%, #4A4E69 58%, #3B3E52 100%);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px 20px;
+  border: 4px solid #FFFFFF;
+  box-shadow: var(--shadow-soft);
+  position: relative;
+  overflow: hidden;
+  min-height: 240px;
+}
+
+.road-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  position: relative;
+  z-index: 2;
+}
+
+.road-header h3 {
+  margin: 0;
+  background: rgba(255, 255, 255, 0.88);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 1.15rem;
+}
+
+.road-lanes {
+  position: relative;
+  min-height: 155px;
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.road-lane-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-top: 4px dashed rgba(255, 255, 255, 0.75);
+  pointer-events: none;
+}
+
+.road-car-track {
+  position: relative;
+  height: 108px;
+  overflow: hidden;
+}
+
+.road-car-mover {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  animation: roadCruise 9s linear infinite;
+}
+
+.road-car-mover.paused {
+  animation-play-state: paused;
+}
+
+.road-car-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 3px solid var(--yellow);
+  border-radius: 18px;
+  padding: 6px 10px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+}
+
+.road-car-card img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  border-radius: 10px;
+  animation: roadEngineBounce 0.45s ease-in-out infinite;
+}
+
+.road-car-mover.paused .road-car-card img {
+  animation: none;
+}
+
+.road-car-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.road-car-info strong {
+  font-size: 0.92rem;
+}
+
+.road-car-info small {
+  font-size: 0.75rem;
+  color: var(--blue-dark);
+  font-weight: 700;
+}
+
+.road-car-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.mini-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: #EFEAD8;
+  color: var(--text-dark);
+}
+
+.mini-btn-park { background: var(--blue); color: #FFF; }
+.mini-btn-drive { background: var(--green); color: #FFF; }
+.mini-btn-del { background: #FFE3E8; color: var(--red-dark); }
+
+@keyframes roadCruise {
+  0% { left: -12%; transform: scaleX(1); }
+  48% { left: 78%; transform: scaleX(1); }
+  50% { left: 78%; transform: scaleX(-1); }
+  98% { left: -12%; transform: scaleX(-1); }
+  100% { left: -12%; transform: scaleX(1); }
+}
+
+@keyframes roadEngineBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.parking-lot {
+  background: #E9ECEF;
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  border: 4px solid #CED4DA;
+  box-shadow: var(--shadow-soft);
+}
+
+.parking-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.parking-header h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.parking-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 14px;
+}
+
+.parking-bay {
+  background: #F8F9FA;
+  border: 3px dashed #FFD166;
+  border-top: 6px solid #FF9F1C;
+  border-radius: 16px;
+  padding: 12px 10px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+}
+
+.bay-badge {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  background: var(--blue-dark);
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.parking-bay img {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #FFFFFF;
+  margin-top: 10px;
+}
+
+.garage-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--text-muted);
+  padding: 18px;
+  font-size: 0.95rem;
+}
+
 /* Animations */
 @keyframes floatSlow {
   0%, 100% { transform: translateY(0); }
