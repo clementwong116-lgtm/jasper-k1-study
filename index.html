@@ -154,6 +154,30 @@
   <!-- Confetti Canvas -->
   <canvas id="confetti-canvas"></canvas>
 
+  <!-- Shared SVG Gradients & Soft Shadows -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <filter id="k1Shadow" x="-15%" y="-15%" width="130%" height="135%">
+        <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#2D3142" flood-opacity="0.16"/>
+      </filter>
+      <radialGradient id="gradApple" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#FF7597"/><stop offset="60%" stop-color="#EF476F"/><stop offset="100%" stop-color="#B81D43"/>
+      </radialGradient>
+      <linearGradient id="gradGold" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFE588"/><stop offset="100%" stop-color="#FF9F1C"/>
+      </linearGradient>
+      <linearGradient id="gradBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#8AE1FC"/><stop offset="100%" stop-color="#2A9DC2"/>
+      </linearGradient>
+      <linearGradient id="gradGreen" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#95D5B2"/><stop offset="100%" stop-color="#368F66"/>
+      </linearGradient>
+      <radialGradient id="gradSkin" cx="40%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#FFE8D6"/><stop offset="100%" stop-color="#F7C59F"/>
+      </radialGradient>
+    </defs>
+  </svg>
+
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
