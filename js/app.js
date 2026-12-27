@@ -1276,14 +1276,130 @@ function renderDrawing() {
     </div>
 
     <div class="garage-section">
-      <!-- Interactive Road Scene -->
+      <!-- Interactive City Road Playmat Scene (inspired by Board Game City Road) -->
       <section class="road-world">
         <div class="road-header">
-          <h3>🛣️ 快樂馬路（點擊車仔會發聲！）</h3>
-          <button class="btn-3d btn-yellow btn-sm" id="btn-toggle-traffic">⏸️ 全部停車 / 開車</button>
+          <h3>🛣️ 快樂城市馬路（有迴旋處、斑馬線、紅綠燈！）</h3>
+          <button class="btn-3d btn-yellow btn-sm" id="btn-toggle-traffic">🚦 紅綠燈：綠燈行駛中</button>
         </div>
-        <div class="road-lanes" id="road-lanes">
-          <div class="road-lane-line"></div>
+        <div class="city-map-wrap" id="city-map-wrap">
+          <svg class="city-map-svg" viewBox="0 0 800 620" xmlns="http://www.w3.org/2000/svg">
+            <!-- Grass & Park Patches -->
+            <rect width="800" height="620" fill="#E9F5DB"/>
+            <ellipse cx="145" cy="95" rx="90" ry="52" fill="#B5E48C"/>
+            <ellipse cx="670" cy="495" rx="95" ry="55" fill="#B5E48C"/>
+            <ellipse cx="290" cy="425" rx="135" ry="135" fill="#B5E48C"/>
+            <ellipse cx="585" cy="300" rx="80" ry="60" fill="#B5E48C"/>
+
+            <!-- Road Base Layer (Asphalt #6C757D) -->
+            <g fill="none" stroke="#6C757D" stroke-width="58" stroke-linecap="round" stroke-linejoin="round">
+              <!-- Outer City Loop -->
+              <path id="city-path-outer" d="M 120 155 L 120 90 Q 120 65 155 65 L 680 65 Q 725 65 725 110 L 725 520 Q 725 560 680 560 L 125 560 Q 80 560 80 515 L 80 270 Q 80 230 120 230 L 490 230 Q 530 230 530 270 L 530 560"/>
+              <!-- Center Cross & Roundabout Loop -->
+              <path id="city-path-roundabout" d="M 335 65 L 335 305 A 115 115 0 1 1 334.9 305 Z"/>
+              <!-- Connector into Parking Bay Top-Left -->
+              <path d="M 80 180 L 245 180"/>
+              <!-- Connector from Roundabout to Right Road -->
+              <path d="M 450 420 L 725 420"/>
+              <!-- Connector to Upper-Right Parking -->
+              <path d="M 425 230 L 425 145 L 595 145"/>
+            </g>
+
+            <!-- White Dashed Center Lane Markings -->
+            <g fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-dasharray="14 12" stroke-linecap="round" opacity="0.9">
+              <path d="M 120 155 L 120 90 Q 120 65 155 65 L 680 65 Q 725 65 725 110 L 725 520 Q 725 560 680 560 L 125 560 Q 80 560 80 515 L 80 270 Q 80 230 120 230 L 490 230 Q 530 230 530 270 L 530 560"/>
+              <path d="M 335 65 L 335 305 A 115 115 0 1 1 334.9 305"/>
+              <path d="M 450 420 L 725 420"/>
+              <path d="M 425 230 L 425 145 L 595 145"/>
+            </g>
+
+            <!-- Overpass Bridge Shadow & Guardrails at (335, 230) -->
+            <rect x="303" y="196" width="64" height="68" fill="#5C636A"/>
+            <line x1="305" y1="196" x2="305" y2="264" stroke="#E9ECEF" stroke-width="5"/>
+            <line x1="365" y1="196" x2="365" y2="264" stroke="#E9ECEF" stroke-width="5"/>
+            <line x1="335" y1="198" x2="335" y2="262" stroke="#FFFFFF" stroke-width="3.5" stroke-dasharray="10 8"/>
+
+            <!-- Roundabout Center Island -->
+            <circle cx="335" cy="420" r="78" fill="#99D98C" stroke="#FFFFFF" stroke-width="4"/>
+            <!-- Bakery/Shop inside Roundabout -->
+            <rect x="303" y="395" width="64" height="46" rx="5" fill="#FFF3D6" stroke="#D4A373" stroke-width="2.5"/>
+            <polygon points="297,397 373,397 365,378 305,378" fill="#EF476F"/>
+            <rect x="327" y="418" width="16" height="23" fill="#8B5E34"/>
+            <circle cx="315" cy="414" r="6" fill="#4CC9F0"/>
+            <circle cx="355" cy="414" r="6" fill="#4CC9F0"/>
+
+            <!-- Decorative Parking Bays drawn on Map -->
+            <g transform="translate(155, 138)">
+              <rect width="126" height="58" rx="6" fill="#6C757D" stroke="#FFFFFF" stroke-width="3"/>
+              <line x1="42" y1="4" x2="42" y2="54" stroke="#FFD166" stroke-width="3"/>
+              <line x1="84" y1="4" x2="84" y2="54" stroke="#FFD166" stroke-width="3"/>
+              <text x="63" y="35" text-anchor="middle" fill="#FFD166" font-size="18" font-weight="bold">P</text>
+            </g>
+            <g transform="translate(592, 108)">
+              <rect width="74" height="145" rx="6" fill="#6C757D" stroke="#FFFFFF" stroke-width="3"/>
+              <line x1="4" y1="48" x2="70" y2="48" stroke="#FFD166" stroke-width="3"/>
+              <line x1="4" y1="96" x2="70" y2="96" stroke="#FFD166" stroke-width="3"/>
+              <text x="37" y="80" text-anchor="middle" fill="#FFD166" font-size="18" font-weight="bold">P</text>
+            </g>
+
+            <!-- Zebra Crossings -->
+            <g fill="#FFFFFF" opacity="0.95">
+              <!-- Top-left crossing -->
+              <rect x="260" y="42" width="6" height="46"/><rect x="272" y="42" width="6" height="46"/><rect x="284" y="42" width="6" height="46"/>
+              <!-- Left vertical crossing -->
+              <rect x="57" y="365" width="46" height="6"/><rect x="57" y="377" width="46" height="6"/><rect x="57" y="389" width="46" height="6"/>
+              <!-- Right vertical crossing -->
+              <rect x="702" y="315" width="46" height="6"/><rect x="702" y="327" width="46" height="6"/><rect x="702" y="339" width="46" height="6"/>
+              <!-- Middle-right crossing -->
+              <rect x="507" y="315" width="46" height="6"/><rect x="507" y="327" width="46" height="6"/><rect x="507" y="339" width="46" height="6"/>
+            </g>
+
+            <!-- Cute Houses & Shops -->
+            <!-- Top-Left Blue-Roof House -->
+            <g transform="translate(24, 14)">
+              <rect x="8" y="36" width="68" height="48" rx="4" fill="#FFE599" stroke="#C77634" stroke-width="2.5"/>
+              <polygon points="2,38 82,38 72,14 12,14" fill="#2A9DC2" stroke="#1D708C" stroke-width="2.5"/>
+              <rect x="34" y="56" width="16" height="28" fill="#8B5E34"/>
+              <rect x="15" y="48" width="12" height="14" fill="#90E0EF"/><rect x="57" y="48" width="12" height="14" fill="#90E0EF"/>
+            </g>
+            <!-- Pink House Right -->
+            <g transform="translate(572, 260)">
+              <rect x="8" y="28" width="58" height="38" rx="4" fill="#FFE5EC" stroke="#D64173" stroke-width="2.5"/>
+              <polygon points="2,30 72,30 37,6" fill="#FF6B9D" stroke="#D64173" stroke-width="2.5"/>
+              <rect x="29" y="44" width="14" height="22" fill="#8B5E34"/>
+            </g>
+            <!-- Bottom-Left Cottage -->
+            <g transform="translate(132, 468)">
+              <rect x="6" y="24" width="54" height="34" rx="4" fill="#FFF3B0" stroke="#D97D00" stroke-width="2.5"/>
+              <polygon points="0,26 66,26 33,4" fill="#EF476F" stroke="#C42B50" stroke-width="2.5"/>
+              <rect x="26" y="38" width="14" height="20" fill="#8B5E34"/>
+            </g>
+            <!-- Trees -->
+            <g transform="translate(215, 22)"><rect x="12" y="24" width="8" height="18" fill="#8B5E34"/><circle cx="16" cy="18" r="15" fill="#52B788"/></g>
+            <g transform="translate(565, 445)"><rect x="12" y="24" width="8" height="18" fill="#8B5E34"/><circle cx="16" cy="18" r="15" fill="#52B788"/></g>
+            <g transform="translate(136, 300)"><rect x="12" y="24" width="8" height="18" fill="#8B5E34"/><circle cx="16" cy="18" r="15" fill="#74C69D"/></g>
+
+            <!-- Interactive Traffic Lights -->
+            <g class="city-traffic-light" transform="translate(292, 102)">
+              <rect x="5" y="24" width="4" height="16" fill="#2D3142"/>
+              <rect width="14" height="26" rx="5" fill="#2D3142"/>
+              <circle class="tl-red" cx="7" cy="7" r="4" fill="#555"/>
+              <circle class="tl-green" cx="7" cy="19" r="4" fill="#52B788"/>
+            </g>
+            <g class="city-traffic-light" transform="translate(672, 286)">
+              <rect x="5" y="24" width="4" height="16" fill="#2D3142"/>
+              <rect width="14" height="26" rx="5" fill="#2D3142"/>
+              <circle class="tl-red" cx="7" cy="7" r="4" fill="#555"/>
+              <circle class="tl-green" cx="7" cy="19" r="4" fill="#52B788"/>
+            </g>
+            <g class="city-traffic-light" transform="translate(476, 488)">
+              <rect x="5" y="24" width="4" height="16" fill="#2D3142"/>
+              <rect width="14" height="26" rx="5" fill="#2D3142"/>
+              <circle class="tl-red" cx="7" cy="7" r="4" fill="#555"/>
+              <circle class="tl-green" cx="7" cy="19" r="4" fill="#52B788"/>
+            </g>
+          </svg>
+          <div class="city-cars-layer" id="city-cars-layer"></div>
         </div>
       </section>
 
@@ -1337,41 +1453,110 @@ function renderDrawing() {
     return out.toDataURL('image/png');
   }
 
+  let roadAnimFrame = null;
+  const roadCarEls = new Map();
+
+  function updateTrafficLightsUI() {
+    const btn = document.getElementById('btn-toggle-traffic');
+    if (btn) {
+      btn.textContent = roadPaused ? '🚦 紅綠燈：紅燈停車中（撳我轉綠燈）' : '🚦 紅綠燈：綠燈行駛中（撳我停）';
+    }
+    document.querySelectorAll('.tl-red').forEach((el) => {
+      el.setAttribute('fill', roadPaused ? '#EF476F' : '#555');
+    });
+    document.querySelectorAll('.tl-green').forEach((el) => {
+      el.setAttribute('fill', roadPaused ? '#555' : '#52B788');
+    });
+  }
+
+  function startCityRoadAnimation() {
+    if (roadAnimFrame) cancelAnimationFrame(roadAnimFrame);
+    const outerPath = document.getElementById('city-path-outer');
+    const roundPath = document.getElementById('city-path-roundabout');
+    if (!outerPath || !roundPath) return;
+
+    const outerLen = outerPath.getTotalLength();
+    const roundLen = roundPath.getTotalLength();
+    let lastTime = performance.now();
+
+    function step(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (!document.getElementById('city-cars-layer')) {
+        roadAnimFrame = null;
+        return;
+      }
+
+      if (!roadPaused) {
+        roadCarEls.forEach((meta) => {
+          const path = meta.route === 'roundabout' ? roundPath : outerPath;
+          const totalLen = meta.route === 'roundabout' ? roundLen : outerLen;
+          meta.dist = (meta.dist + meta.speed * dt) % totalLen;
+          const pt = path.getPointAtLength(meta.dist);
+          meta.el.style.left = `${(pt.x / 800) * 100}%`;
+          meta.el.style.top = `${(pt.y / 620) * 100}%`;
+        });
+      }
+      roadAnimFrame = requestAnimationFrame(step);
+    }
+    roadAnimFrame = requestAnimationFrame(step);
+  }
+
   function renderGarageViews() {
-    const roadEl = document.getElementById('road-lanes');
+    const carsLayer = document.getElementById('city-cars-layer');
     const parkEl = document.getElementById('parking-grid');
 
     const roadCars = garageCars.filter((c) => c.location === 'road');
     const parkedCars = garageCars.filter((c) => c.location === 'parking');
 
+    roadCarEls.clear();
     if (!roadCars.length) {
-      roadEl.innerHTML = `<div class="road-lane-line"></div><div class="garage-empty" style="color:#FFF;font-weight:700;padding-top:46px">馬路仲未有車行駛，畫完撳「🛣️ 放上馬路開車」或者喺停車場開出嚟啦！</div>`;
+      carsLayer.innerHTML = `<div class="road-empty-banner">馬路仲未有車行駛，畫完撳「🛣️ 放上馬路開車」或者喺停車場開出嚟啦！</div>`;
     } else {
-      roadEl.innerHTML = `
-        <div class="road-lane-line"></div>
-        ${roadCars
-          .map(
-            (car, idx) => `
-          <div class="road-car-track">
-            <div class="road-car-mover ${roadPaused ? 'paused' : ''}" style="animation-duration:${7.5 + (idx % 3) * 2}s;animation-delay:-${idx * 1.6}s">
-              <div class="road-car-card" data-say-car="${car.uid}">
-                <img src="${car.dataUrl}" alt="${car.en}" />
-                <div class="road-car-info">
-                  <strong>${car.nameZh}</strong>
-                  <small>${car.en}</small>
-                  <div class="road-car-actions">
-                    <button class="mini-btn mini-btn-park" data-move-park="${car.uid}">🅿️ 泊車</button>
-                    <button class="mini-btn mini-btn-del" data-del-car="${car.uid}">🗑️</button>
-                  </div>
-                </div>
-              </div>
+      const outerPath = document.getElementById('city-path-outer');
+      const roundPath = document.getElementById('city-path-roundabout');
+      const outerLen = outerPath ? outerPath.getTotalLength() : 2000;
+      const roundLen = roundPath ? roundPath.getTotalLength() : 1000;
+
+      carsLayer.innerHTML = roadCars
+        .map(
+          (car) => `
+          <div class="city-car-sprite" data-say-car="${car.uid}" id="sprite-${car.uid}">
+            <div class="city-car-bubble">
+              <img src="${car.dataUrl}" alt="${car.en}" />
+            </div>
+            <div class="city-car-tag">
+              <span>${car.nameZh} · ${car.en}</span>
+              <button data-move-park="${car.uid}" title="泊入停車場">🅿️</button>
+              <button data-del-car="${car.uid}" title="移走" style="background:#EF476F">✕</button>
             </div>
           </div>
         `
-          )
-          .join('')}
-      `;
+        )
+        .join('');
+
+      roadCars.forEach((car, idx) => {
+        const el = document.getElementById(`sprite-${car.uid}`);
+        const route = idx % 2 === 0 ? 'outer' : 'roundabout';
+        const totalLen = route === 'roundabout' ? roundLen : outerLen;
+        const initDist = ((idx * 280) % totalLen);
+        const path = route === 'roundabout' ? roundPath : outerPath;
+        if (path && el) {
+          const pt = path.getPointAtLength(initDist);
+          el.style.left = `${(pt.x / 800) * 100}%`;
+          el.style.top = `${(pt.y / 620) * 100}%`;
+          roadCarEls.set(car.uid, {
+            el,
+            route,
+            dist: initDist,
+            speed: route === 'roundabout' ? 88 + (idx % 3) * 15 : 115 + (idx % 3) * 18,
+          });
+        }
+      });
     }
+    updateTrafficLightsUI();
+    startCityRoadAnimation();
 
     if (!parkedCars.length) {
       parkEl.innerHTML = `<div class="garage-empty">停車場暫時空置，畫完車仔撳「🅿️ 放入停車場」就可以泊好喺度！</div>`;
@@ -1603,7 +1788,7 @@ function renderDrawing() {
 
   document.getElementById('btn-toggle-traffic').addEventListener('click', () => {
     roadPaused = !roadPaused;
-    renderGarageViews();
+    updateTrafficLightsUI();
   });
 
   document.getElementById('btn-draw-save').addEventListener('click', () => {
