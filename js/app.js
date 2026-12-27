@@ -1184,6 +1184,7 @@ function renderDrawing() {
   let brushSize = 18;
   let history = [];
   let roadPaused = false;
+  let mapTheme = 'town'; // 'town' (Happy Town playmat) or 'city' (City Roundabout)
 
   let garageCars = [];
   try {
@@ -1276,129 +1277,20 @@ function renderDrawing() {
     </div>
 
     <div class="garage-section">
-      <!-- Interactive City Road Playmat Scene (inspired by Board Game City Road) -->
+      <!-- Interactive City Road Playmat Scene -->
       <section class="road-world">
         <div class="road-header">
-          <h3>🛣️ 快樂城市馬路（有迴旋處、斑馬線、紅綠燈！）</h3>
-          <button class="btn-3d btn-yellow btn-sm" id="btn-toggle-traffic">🚦 紅綠燈：綠燈行駛中</button>
+          <h3>🛣️ 快樂馬路</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <div class="tab-group" style="padding:4px">
+              <button class="tab-btn active" id="btn-map-town" style="padding:5px 12px;font-size:0.86rem">🎡 快樂小鎮</button>
+              <button class="tab-btn" id="btn-map-city" style="padding:5px 12px;font-size:0.86rem">🏙️ 城市迴旋處</button>
+            </div>
+            <button class="btn-3d btn-yellow btn-sm" id="btn-toggle-traffic">🚦 紅綠燈：綠燈行駛中</button>
+          </div>
         </div>
         <div class="city-map-wrap" id="city-map-wrap">
-          <svg class="city-map-svg" viewBox="0 0 800 620" xmlns="http://www.w3.org/2000/svg">
-            <!-- Grass & Park Patches -->
-            <rect width="800" height="620" fill="#E9F5DB"/>
-            <ellipse cx="145" cy="95" rx="90" ry="52" fill="#B5E48C"/>
-            <ellipse cx="670" cy="495" rx="95" ry="55" fill="#B5E48C"/>
-            <ellipse cx="290" cy="425" rx="135" ry="135" fill="#B5E48C"/>
-            <ellipse cx="585" cy="300" rx="80" ry="60" fill="#B5E48C"/>
-
-            <!-- Road Base Layer (Asphalt #6C757D) -->
-            <g fill="none" stroke="#6C757D" stroke-width="58" stroke-linecap="round" stroke-linejoin="round">
-              <!-- Outer City Loop -->
-              <path id="city-path-outer" d="M 120 155 L 120 90 Q 120 65 155 65 L 680 65 Q 725 65 725 110 L 725 520 Q 725 560 680 560 L 125 560 Q 80 560 80 515 L 80 270 Q 80 230 120 230 L 490 230 Q 530 230 530 270 L 530 560"/>
-              <!-- Center Cross & Roundabout Loop -->
-              <path id="city-path-roundabout" d="M 335 65 L 335 305 A 115 115 0 1 1 334.9 305 Z"/>
-              <!-- Connector into Parking Bay Top-Left -->
-              <path d="M 80 180 L 245 180"/>
-              <!-- Connector from Roundabout to Right Road -->
-              <path d="M 450 420 L 725 420"/>
-              <!-- Connector to Upper-Right Parking -->
-              <path d="M 425 230 L 425 145 L 595 145"/>
-            </g>
-
-            <!-- White Dashed Center Lane Markings -->
-            <g fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-dasharray="14 12" stroke-linecap="round" opacity="0.9">
-              <path d="M 120 155 L 120 90 Q 120 65 155 65 L 680 65 Q 725 65 725 110 L 725 520 Q 725 560 680 560 L 125 560 Q 80 560 80 515 L 80 270 Q 80 230 120 230 L 490 230 Q 530 230 530 270 L 530 560"/>
-              <path d="M 335 65 L 335 305 A 115 115 0 1 1 334.9 305"/>
-              <path d="M 450 420 L 725 420"/>
-              <path d="M 425 230 L 425 145 L 595 145"/>
-            </g>
-
-            <!-- Overpass Bridge Shadow & Guardrails at (335, 230) -->
-            <rect x="303" y="196" width="64" height="68" fill="#5C636A"/>
-            <line x1="305" y1="196" x2="305" y2="264" stroke="#E9ECEF" stroke-width="5"/>
-            <line x1="365" y1="196" x2="365" y2="264" stroke="#E9ECEF" stroke-width="5"/>
-            <line x1="335" y1="198" x2="335" y2="262" stroke="#FFFFFF" stroke-width="3.5" stroke-dasharray="10 8"/>
-
-            <!-- Roundabout Center Island -->
-            <circle cx="335" cy="420" r="78" fill="#99D98C" stroke="#FFFFFF" stroke-width="4"/>
-            <!-- Bakery/Shop inside Roundabout -->
-            <rect x="303" y="395" width="64" height="46" rx="5" fill="#FFF3D6" stroke="#D4A373" stroke-width="2.5"/>
-            <polygon points="297,397 373,397 365,378 305,378" fill="#EF476F"/>
-            <rect x="327" y="418" width="16" height="23" fill="#8B5E34"/>
-            <circle cx="315" cy="414" r="6" fill="#4CC9F0"/>
-            <circle cx="355" cy="414" r="6" fill="#4CC9F0"/>
-
-            <!-- Decorative Parking Bays drawn on Map -->
-            <g transform="translate(155, 138)">
-              <rect width="126" height="58" rx="6" fill="#6C757D" stroke="#FFFFFF" stroke-width="3"/>
-              <line x1="42" y1="4" x2="42" y2="54" stroke="#FFD166" stroke-width="3"/>
-              <line x1="84" y1="4" x2="84" y2="54" stroke="#FFD166" stroke-width="3"/>
-              <text x="63" y="35" text-anchor="middle" fill="#FFD166" font-size="18" font-weight="bold">P</text>
-            </g>
-            <g transform="translate(592, 108)">
-              <rect width="74" height="145" rx="6" fill="#6C757D" stroke="#FFFFFF" stroke-width="3"/>
-              <line x1="4" y1="48" x2="70" y2="48" stroke="#FFD166" stroke-width="3"/>
-              <line x1="4" y1="96" x2="70" y2="96" stroke="#FFD166" stroke-width="3"/>
-              <text x="37" y="80" text-anchor="middle" fill="#FFD166" font-size="18" font-weight="bold">P</text>
-            </g>
-
-            <!-- Zebra Crossings -->
-            <g fill="#FFFFFF" opacity="0.95">
-              <!-- Top-left crossing -->
-              <rect x="260" y="42" width="6" height="46"/><rect x="272" y="42" width="6" height="46"/><rect x="284" y="42" width="6" height="46"/>
-              <!-- Left vertical crossing -->
-              <rect x="57" y="365" width="46" height="6"/><rect x="57" y="377" width="46" height="6"/><rect x="57" y="389" width="46" height="6"/>
-              <!-- Right vertical crossing -->
-              <rect x="702" y="315" width="46" height="6"/><rect x="702" y="327" width="46" height="6"/><rect x="702" y="339" width="46" height="6"/>
-              <!-- Middle-right crossing -->
-              <rect x="507" y="315" width="46" height="6"/><rect x="507" y="327" width="46" height="6"/><rect x="507" y="339" width="46" height="6"/>
-            </g>
-
-            <!-- Cute Houses & Shops -->
-            <!-- Top-Left Blue-Roof House -->
-            <g transform="translate(24, 14)">
-              <rect x="8" y="36" width="68" height="48" rx="4" fill="#FFE599" stroke="#C77634" stroke-width="2.5"/>
-              <polygon points="2,38 82,38 72,14 12,14" fill="#2A9DC2" stroke="#1D708C" stroke-width="2.5"/>
-              <rect x="34" y="56" width="16" height="28" fill="#8B5E34"/>
-              <rect x="15" y="48" width="12" height="14" fill="#90E0EF"/><rect x="57" y="48" width="12" height="14" fill="#90E0EF"/>
-            </g>
-            <!-- Pink House Right -->
-            <g transform="translate(572, 260)">
-              <rect x="8" y="28" width="58" height="38" rx="4" fill="#FFE5EC" stroke="#D64173" stroke-width="2.5"/>
-              <polygon points="2,30 72,30 37,6" fill="#FF6B9D" stroke="#D64173" stroke-width="2.5"/>
-              <rect x="29" y="44" width="14" height="22" fill="#8B5E34"/>
-            </g>
-            <!-- Bottom-Left Cottage -->
-            <g transform="translate(132, 468)">
-              <rect x="6" y="24" width="54" height="34" rx="4" fill="#FFF3B0" stroke="#D97D00" stroke-width="2.5"/>
-              <polygon points="0,26 66,26 33,4" fill="#EF476F" stroke="#C42B50" stroke-width="2.5"/>
-              <rect x="26" y="38" width="14" height="20" fill="#8B5E34"/>
-            </g>
-            <!-- Trees -->
-            <g transform="translate(215, 22)"><rect x="12" y="24" width="8" height="18" fill="#8B5E34"/><circle cx="16" cy="18" r="15" fill="#52B788"/></g>
-            <g transform="translate(565, 445)"><rect x="12" y="24" width="8" height="18" fill="#8B5E34"/><circle cx="16" cy="18" r="15" fill="#52B788"/></g>
-            <g transform="translate(136, 300)"><rect x="12" y="24" width="8" height="18" fill="#8B5E34"/><circle cx="16" cy="18" r="15" fill="#74C69D"/></g>
-
-            <!-- Interactive Traffic Lights -->
-            <g class="city-traffic-light" transform="translate(292, 102)">
-              <rect x="5" y="24" width="4" height="16" fill="#2D3142"/>
-              <rect width="14" height="26" rx="5" fill="#2D3142"/>
-              <circle class="tl-red" cx="7" cy="7" r="4" fill="#555"/>
-              <circle class="tl-green" cx="7" cy="19" r="4" fill="#52B788"/>
-            </g>
-            <g class="city-traffic-light" transform="translate(672, 286)">
-              <rect x="5" y="24" width="4" height="16" fill="#2D3142"/>
-              <rect width="14" height="26" rx="5" fill="#2D3142"/>
-              <circle class="tl-red" cx="7" cy="7" r="4" fill="#555"/>
-              <circle class="tl-green" cx="7" cy="19" r="4" fill="#52B788"/>
-            </g>
-            <g class="city-traffic-light" transform="translate(476, 488)">
-              <rect x="5" y="24" width="4" height="16" fill="#2D3142"/>
-              <rect width="14" height="26" rx="5" fill="#2D3142"/>
-              <circle class="tl-red" cx="7" cy="7" r="4" fill="#555"/>
-              <circle class="tl-green" cx="7" cy="19" r="4" fill="#52B788"/>
-            </g>
-          </svg>
+          <div id="city-map-svg-slot" style="width:100%;height:100%"></div>
           <div class="city-cars-layer" id="city-cars-layer"></div>
         </div>
       </section>
@@ -1452,6 +1344,173 @@ function renderDrawing() {
     }
     return out.toDataURL('image/png');
   }
+
+  function renderMapSvg() {
+    const slot = document.getElementById('city-map-svg-slot');
+    if (!slot) return;
+
+    if (mapTheme === 'town') {
+      slot.innerHTML = `
+        <svg class="city-map-svg" viewBox="0 0 800 620" xmlns="http://www.w3.org/2000/svg">
+          <!-- Bright Meadow Green Background -->
+          <rect width="800" height="620" fill="#80CB4E"/>
+          <!-- River & Pond (Top-left to Center) -->
+          <path d="M 190 0 Q 250 40 310 65 L 335 120 Q 280 150 320 210 Q 380 250 440 200 Q 470 140 390 110 L 340 55 Q 290 25 260 0 Z" fill="#6EC6E6"/>
+          <ellipse cx="385" cy="175" rx="95" ry="62" fill="#77D0F0"/>
+          <!-- Snowy Mountains & Windmills (Top-Right) -->
+          <polygon points="490,78 528,16 565,78" fill="#52B788"/><polygon points="514,38 528,16 542,38 534,34 528,40 522,34" fill="#FFFFFF"/>
+          <polygon points="548,78 592,10 636,78" fill="#40916C"/><polygon points="574,36 592,10 610,36 600,32 592,38 584,32" fill="#FFFFFF"/>
+          <!-- Pine Trees Top-Left -->
+          <polygon points="35,76 55,34 75,76" fill="#2D6A4F"/><polygon points="75,72 95,28 115,72" fill="#40916C"/><polygon points="112,78 130,38 148,78" fill="#2D6A4F"/>
+          <!-- Hot Air Balloon -->
+          <g transform="translate(690, 12)">
+            <ellipse cx="30" cy="34" rx="24" ry="30" fill="#EF476F"/>
+            <path d="M 30 4 Q 18 34 30 64 Q 42 34 30 4 Z" fill="#FFFFFF"/>
+            <rect x="23" y="68" width="14" height="10" rx="2" fill="#8B5E34"/>
+          </g>
+
+          <!-- Main Town Roads -->
+          <g fill="none" stroke="#8D959E" stroke-width="56" stroke-linecap="round" stroke-linejoin="round">
+            <path id="city-path-outer" d="M 155 82 L 635 82 Q 735 82 735 175 L 735 455 Q 735 548 635 548 L 155 548 Q 58 548 58 455 L 58 175 Q 58 82 155 82 Z"/>
+            <path id="city-path-roundabout" d="M 220 82 Q 230 265 440 265 L 735 265 L 735 375 L 58 375 L 58 175 Q 58 82 155 82 Z"/>
+            <path d="M 555 265 L 555 548"/>
+          </g>
+
+          <!-- White Dashed Markings -->
+          <g fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-dasharray="14 12" stroke-linecap="round" opacity="0.92">
+            <path d="M 155 82 L 635 82 Q 735 82 735 175 L 735 455 Q 735 548 635 548 L 155 548 Q 58 548 58 455 L 58 175 Q 58 82 155 82 Z"/>
+            <path d="M 220 82 Q 230 265 440 265 L 735 265"/>
+            <path d="M 58 375 L 555 375"/>
+            <path d="M 555 265 L 555 548"/>
+          </g>
+
+          <!-- White Bridge Railings over River -->
+          <rect x="295" y="48" width="76" height="6" fill="#FFFFFF"/><rect x="295" y="108" width="76" height="6" fill="#FFFFFF"/>
+
+          <!-- Farm Windmill & Blue Barn (Left) -->
+          <g transform="translate(115, 118)">
+            <polygon points="18,62 28,22 52,22 62,62" fill="#FFF3B0" stroke="#D4A373" stroke-width="2"/>
+            <polygon points="24,22 40,6 56,22" fill="#457B9D"/>
+            <line x1="20" y1="6" x2="60" y2="46" stroke="#1D3557" stroke-width="4" stroke-linecap="round"/>
+            <line x1="60" y1="6" x2="20" y2="46" stroke="#1D3557" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(95, 238)">
+            <rect x="8" y="28" width="76" height="54" fill="#1D84B5" stroke="#115577" stroke-width="2"/>
+            <polygon points="2,30 46,4 90,30" fill="#115577"/>
+            <rect x="36" y="54" width="22" height="28" fill="#1D3557"/>
+            <rect x="16" y="38" width="16" height="12" fill="#FFFFFF"/><rect x="60" y="38" width="16" height="12" fill="#FFFFFF"/>
+          </g>
+          <!-- White Farm Fence -->
+          <rect x="92" y="324" width="175" height="8" fill="#FFFFFF"/>
+
+          <!-- Factory (Top-Right) -->
+          <g transform="translate(462, 112)">
+            <rect x="24" y="8" width="14" height="44" fill="#E63946"/>
+            <rect x="84" y="2" width="16" height="50" fill="#E63946"/>
+            <rect x="108" y="18" width="26" height="34" fill="#4CC9F0"/>
+            <rect x="14" y="50" width="190" height="58" rx="4" fill="#FFFFFF" stroke="#ADB5BD" stroke-width="2"/>
+            <rect x="24" y="60" width="44" height="16" fill="#495057"/><rect x="78" y="60" width="44" height="16" fill="#495057"/>
+          </g>
+
+          <!-- Middle Village Houses -->
+          <g transform="translate(274, 278)">
+            <rect x="6" y="22" width="42" height="34" fill="#E63946"/><polygon points="2,24 27,4 52,24" fill="#7F1D1D"/>
+            <rect x="62" y="14" width="54" height="42" fill="#FFF3B0"/><polygon points="56,16 89,0 122,16" fill="#457B9D"/>
+            <rect x="128" y="20" width="46" height="36" fill="#4CC9F0"/><polygon points="124,22 151,4 178,22" fill="#1D3557"/>
+          </g>
+
+          <!-- Gas Station (Bottom-Left) -->
+          <g transform="translate(116, 412)">
+            <rect x="4" y="4" width="110" height="14" rx="4" fill="#FF9F1C"/>
+            <rect x="16" y="18" width="8" height="46" fill="#FFFFFF"/><rect x="94" y="18" width="8" height="46" fill="#FFFFFF"/>
+            <rect x="34" y="34" width="18" height="30" rx="3" fill="#EF476F"/><rect x="58" y="34" width="18" height="30" rx="3" fill="#EF476F"/>
+          </g>
+
+          <!-- Amusement Park Swing Carousel (Bottom-Center) -->
+          <g transform="translate(308, 408)">
+            <rect x="18" y="64" width="74" height="14" rx="5" fill="#1D84B5"/>
+            <rect x="49" y="30" width="12" height="36" fill="#FFD166"/>
+            <polygon points="12,32 55,4 98,32" fill="#EF476F" stroke="#FFFFFF" stroke-width="2"/>
+            <line x1="20" y1="32" x2="16" y2="54" stroke="#457B9D" stroke-width="2"/>
+            <line x1="90" y1="32" x2="94" y2="54" stroke="#457B9D" stroke-width="2"/>
+          </g>
+
+          <!-- Hospital (Bottom-Right) -->
+          <g transform="translate(596, 304)">
+            <rect x="16" y="12" width="66" height="58" rx="4" fill="#FFFFFF" stroke="#CED4DA" stroke-width="2"/>
+            <polygon points="10,14 49,0 88,14" fill="#E63946"/>
+            <circle cx="49" cy="28" r="10" fill="#4CC9F0"/>
+            <path d="M 49 22 V 34 M 43 28 H 55" stroke="#FFFFFF" stroke-width="3"/>
+            <rect x="38" y="48" width="22" height="22" fill="#E63946"/>
+          </g>
+
+          <!-- Interactive Traffic Lights -->
+          <g class="city-traffic-light" transform="translate(212, 54)">
+            <rect x="4" y="22" width="4" height="14" fill="#2D3142"/><rect width="12" height="24" rx="4" fill="#2D3142"/>
+            <circle class="tl-red" cx="6" cy="7" r="3.5" fill="#555"/><circle class="tl-green" cx="6" cy="17" r="3.5" fill="#52B788"/>
+          </g>
+          <g class="city-traffic-light" transform="translate(549, 212)">
+            <rect x="4" y="22" width="4" height="14" fill="#2D3142"/><rect width="12" height="24" rx="4" fill="#2D3142"/>
+            <circle class="tl-red" cx="6" cy="7" r="3.5" fill="#555"/><circle class="tl-green" cx="6" cy="17" r="3.5" fill="#52B788"/>
+          </g>
+        </svg>
+      `;
+    } else {
+      slot.innerHTML = `
+        <svg class="city-map-svg" viewBox="0 0 800 620" xmlns="http://www.w3.org/2000/svg">
+          <rect width="800" height="620" fill="#E9F5DB"/>
+          <ellipse cx="145" cy="95" rx="90" ry="52" fill="#B5E48C"/>
+          <ellipse cx="670" cy="495" rx="95" ry="55" fill="#B5E48C"/>
+          <ellipse cx="290" cy="425" rx="135" ry="135" fill="#B5E48C"/>
+          <ellipse cx="585" cy="300" rx="80" ry="60" fill="#B5E48C"/>
+          <g fill="none" stroke="#6C757D" stroke-width="58" stroke-linecap="round" stroke-linejoin="round">
+            <path id="city-path-outer" d="M 120 155 L 120 90 Q 120 65 155 65 L 680 65 Q 725 65 725 110 L 725 520 Q 725 560 680 560 L 125 560 Q 80 560 80 515 L 80 270 Q 80 230 120 230 L 490 230 Q 530 230 530 270 L 530 560"/>
+            <path id="city-path-roundabout" d="M 335 65 L 335 305 A 115 115 0 1 1 334.9 305 Z"/>
+            <path d="M 80 180 L 245 180"/><path d="M 450 420 L 725 420"/><path d="M 425 230 L 425 145 L 595 145"/>
+          </g>
+          <g fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-dasharray="14 12" stroke-linecap="round" opacity="0.9">
+            <path d="M 120 155 L 120 90 Q 120 65 155 65 L 680 65 Q 725 65 725 110 L 725 520 Q 725 560 680 560 L 125 560 Q 80 560 80 515 L 80 270 Q 80 230 120 230 L 490 230 Q 530 230 530 270 L 530 560"/>
+            <path d="M 335 65 L 335 305 A 115 115 0 1 1 334.9 305"/><path d="M 450 420 L 725 420"/><path d="M 425 230 L 425 145 L 595 145"/>
+          </g>
+          <rect x="303" y="196" width="64" height="68" fill="#5C636A"/>
+          <line x1="305" y1="196" x2="305" y2="264" stroke="#E9ECEF" stroke-width="5"/><line x1="365" y1="196" x2="365" y2="264" stroke="#E9ECEF" stroke-width="5"/>
+          <circle cx="335" cy="420" r="78" fill="#99D98C" stroke="#FFFFFF" stroke-width="4"/>
+          <rect x="303" y="395" width="64" height="46" rx="5" fill="#FFF3D6" stroke="#D4A373" stroke-width="2.5"/>
+          <polygon points="297,397 373,397 365,378 305,378" fill="#EF476F"/>
+          <g fill="#FFFFFF" opacity="0.95">
+            <rect x="260" y="42" width="6" height="46"/><rect x="272" y="42" width="6" height="46"/><rect x="284" y="42" width="6" height="46"/>
+            <rect x="57" y="365" width="46" height="6"/><rect x="57" y="377" width="46" height="6"/><rect x="57" y="389" width="46" height="6"/>
+            <rect x="702" y="315" width="46" height="6"/><rect x="702" y="327" width="46" height="6"/><rect x="702" y="339" width="46" height="6"/>
+          </g>
+          <g class="city-traffic-light" transform="translate(292, 102)">
+            <rect x="5" y="24" width="4" height="16" fill="#2D3142"/><rect width="14" height="26" rx="5" fill="#2D3142"/>
+            <circle class="tl-red" cx="7" cy="7" r="4" fill="#555"/><circle class="tl-green" cx="7" cy="19" r="4" fill="#52B788"/>
+          </g>
+          <g class="city-traffic-light" transform="translate(672, 286)">
+            <rect x="5" y="24" width="4" height="16" fill="#2D3142"/><rect width="14" height="26" rx="5" fill="#2D3142"/>
+            <circle class="tl-red" cx="7" cy="7" r="4" fill="#555"/><circle class="tl-green" cx="7" cy="19" r="4" fill="#52B788"/>
+          </g>
+        </svg>
+      `;
+    }
+  }
+
+  renderMapSvg();
+
+  document.getElementById('btn-map-town').addEventListener('click', () => {
+    mapTheme = 'town';
+    document.getElementById('btn-map-town').classList.add('active');
+    document.getElementById('btn-map-city').classList.remove('active');
+    renderMapSvg();
+    renderGarageViews();
+  });
+  document.getElementById('btn-map-city').addEventListener('click', () => {
+    mapTheme = 'city';
+    document.getElementById('btn-map-city').classList.add('active');
+    document.getElementById('btn-map-town').classList.remove('active');
+    renderMapSvg();
+    renderGarageViews();
+  });
 
   let roadAnimFrame = null;
   const roadCarEls = new Map();
