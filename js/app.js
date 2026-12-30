@@ -104,12 +104,16 @@ function renderCountVisual(n) {
 }
 
 let zoomAutoTimer = null;
+let zoomNavHandlers = { onPrev: null, onNext: null };
+const zoomNavRow = document.getElementById('zoom-nav-row');
+const zoomPageBadge = document.getElementById('zoom-page-badge');
 
 function closeZoomCard() {
   if (zoomAutoTimer) {
     clearTimeout(zoomAutoTimer);
     zoomAutoTimer = null;
   }
+  zoomNavHandlers = { onPrev: null, onNext: null };
   zoomBox.classList.remove('kaiti-font');
   zoomOverlay.classList.add('hidden');
 }
@@ -121,12 +125,24 @@ function speakWithAutoShrink(text, lang, rateOverride = null) {
   }
   speak(text, lang, () => {
     if (!zoomOverlay.classList.contains('hidden')) {
-      zoomAutoTimer = setTimeout(closeZoomCard, 1500);
+      zoomAutoTimer = setTimeout(closeZoomCard, 2500);
     }
   }, rateOverride);
 }
 
-function openZoomCard({ visualHtml, title, sub = '', buttons = [], defaultText, defaultLang, rateOverride = null, kaiti = false }) {
+function openZoomCard({
+  visualHtml,
+  title,
+  sub = '',
+  buttons = [],
+  defaultText,
+  defaultLang,
+  rateOverride = null,
+  kaiti = false,
+  pageLabel = '',
+  onPrev = null,
+  onNext = null,
+}) {
   zoomBox.classList.toggle('kaiti-font', kaiti);
   zoomVisual.innerHTML = visualHtml;
   zoomTitle.textContent = title;
@@ -146,9 +162,28 @@ function openZoomCard({ visualHtml, title, sub = '', buttons = [], defaultText, 
     });
   });
 
+  zoomNavHandlers = { onPrev, onNext };
+  if (onPrev || onNext) {
+    zoomNavRow.classList.remove('hidden');
+    zoomPageBadge.textContent = pageLabel;
+    document.getElementById('btn-zoom-prev').disabled = !onPrev;
+    document.getElementById('btn-zoom-next').disabled = !onNext;
+  } else {
+    zoomNavRow.classList.add('hidden');
+  }
+
   zoomOverlay.classList.remove('hidden');
   speakWithAutoShrink(defaultText, defaultLang, rateOverride);
 }
+
+document.getElementById('btn-zoom-prev').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (zoomNavHandlers.onPrev) zoomNavHandlers.onPrev();
+});
+document.getElementById('btn-zoom-next').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (zoomNavHandlers.onNext) zoomNavHandlers.onNext();
+});
 
 document.getElementById('btn-zoom-close').addEventListener('click', (e) => {
   e.stopPropagation();
@@ -379,6 +414,30 @@ function renderHome() {
 // ==================== 1. ENGLISH A-N ====================
 function renderEnglish() {
   let mode = 'cards';
+  let page = 0;
+  let pagedMode = true;
+  const PAGE_SIZE = 8;
+
+  function openEnZoom(list, idx, overrideSay, overrideLang) {
+    const item = list[idx];
+    const titleText = item.letter ? `${item.letter} · ${item.word}` : item.word;
+    const defaultEn = item.letter ? `${item.letter[0]}, ${item.word}` : item.word;
+    openZoomCard({
+      visualHtml: renderVisual(item, 'zoom-img'),
+      title: titleText,
+      sub: item.yue,
+      defaultText: overrideSay || defaultEn,
+      defaultLang: overrideLang || 'en',
+      pageLabel: `${idx + 1} / ${list.length}`,
+      onPrev: () => openEnZoom(list, (idx - 1 + list.length) % list.length),
+      onNext: () => openEnZoom(list, (idx + 1) % list.length),
+      buttons: [
+        { label: '🔊 EN', say: defaultEn, lang: 'en', chipClass: 'chip-en' },
+        { label: '粵', say: item.yue, lang: 'yue', chipClass: 'chip-yue' },
+        { label: '普', say: item.cmn, lang: 'cmn', chipClass: 'chip-cmn' },
+      ],
+    });
+  }
 
   function draw() {
     mainEl.innerHTML = `
@@ -392,20 +451,24 @@ function renderEnglish() {
       </div>
       <div id="en-body"></div>
     `;
-    document.getElementById('tab-en-cards').onclick = () => { mode = 'cards'; draw(); };
-    document.getElementById('tab-en-topics').onclick = () => { mode = 'topics'; draw(); };
+    document.getElementById('tab-en-cards').onclick = () => { mode = 'cards'; page = 0; draw(); };
+    document.getElementById('tab-en-topics').onclick = () => { mode = 'topics'; page = 0; draw(); };
     document.getElementById('tab-en-quiz').onclick = () => { mode = 'quiz'; draw(); };
 
     const body = document.getElementById('en-body');
     if (mode === 'topics') {
-      body.innerHTML = ENGLISH_TOPICS.map(
-        (grp, gIdx) => `
+      const flatTopics = ENGLISH_TOPICS.flatMap((g) => g.items);
+      let flatOffset = 0;
+      body.innerHTML = ENGLISH_TOPICS.map((grp, gIdx) => {
+        const startIdx = flatOffset;
+        flatOffset += grp.items.length;
+        return `
         <h3 style="margin:18px 0 10px">${grp.topic}</h3>
         <div class="cards-grid">
           ${grp.items
             .map(
               (item, iIdx) => `
-            <div class="study-card en-topic-card" data-g="${gIdx}" data-i="${iIdx}">
+            <div class="study-card en-topic-card" data-g="${gIdx}" data-i="${iIdx}" data-flat="${startIdx + iIdx}">
               <div class="card-visual">${renderVisual(item)}</div>
               <div class="card-main-text">${item.word}</div>
               <div class="card-sub-text">${item.yue}</div>
@@ -419,36 +482,33 @@ function renderEnglish() {
             )
             .join('')}
         </div>
-      `
-      ).join('');
+      `;
+      }).join('');
 
       body.querySelectorAll('.en-topic-card').forEach((card) => {
         card.addEventListener('click', (e) => {
           const chip = e.target.closest('.lang-chip');
-          const item = ENGLISH_TOPICS[Number(card.dataset.g)].items[Number(card.dataset.i)];
-          openZoomCard({
-            visualHtml: renderVisual(item, 'zoom-img'),
-            title: item.word,
-            sub: item.yue,
-            defaultText: chip ? chip.dataset.say : item.word,
-            defaultLang: chip ? chip.dataset.lang : 'en',
-            buttons: [
-              { label: '🔊 EN', say: item.word, lang: 'en', chipClass: 'chip-en' },
-              { label: '粵', say: item.yue, lang: 'yue', chipClass: 'chip-yue' },
-              { label: '普', say: item.cmn, lang: 'cmn', chipClass: 'chip-cmn' },
-            ],
-          });
+          const flatIdx = Number(card.dataset.flat);
+          openEnZoom(flatTopics, flatIdx, chip?.dataset.say, chip?.dataset.lang);
         });
       });
       return;
     }
 
     if (mode === 'cards') {
+      const totalPages = Math.ceil(ENGLISH_ALPHABET_VOCAB.length / PAGE_SIZE);
+      if (page >= totalPages) page = 0;
+      const visibleItems = pagedMode
+        ? ENGLISH_ALPHABET_VOCAB.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
+        : ENGLISH_ALPHABET_VOCAB;
+      const baseIdx = pagedMode ? page * PAGE_SIZE : 0;
+
       body.innerHTML = `
         <div class="cards-grid">
-          ${ENGLISH_ALPHABET_VOCAB.map(
-            (item, i) => `
-            <div class="study-card" data-idx="${i}">
+          ${visibleItems
+            .map(
+              (item, i) => `
+            <div class="study-card" data-idx="${baseIdx + i}">
               <div class="card-visual">${renderVisual(item)}</div>
               <div class="card-main-text">${item.letter} · ${item.word}</div>
               <div class="card-sub-text">${item.yue}</div>
@@ -459,30 +519,32 @@ function renderEnglish() {
               </div>
             </div>
           `
-          ).join('')}
+            )
+            .join('')}
+        </div>
+        <div class="pager-row">
+          ${
+            pagedMode
+              ? `<button class="btn-3d btn-blue btn-sm" id="en-prev-page" ${page === 0 ? 'disabled style="opacity:0.5"' : ''}>⬅️ 上一頁</button>
+                 <span class="pager-badge">第 ${page + 1} / ${totalPages} 頁</span>
+                 <button class="btn-3d btn-blue btn-sm" id="en-next-page" ${page >= totalPages - 1 ? 'disabled style="opacity:0.5"' : ''}>下一頁 ➡️</button>`
+              : ''
+          }
+          <button class="btn-3d btn-yellow btn-sm" id="en-toggle-paging">${pagedMode ? '📖 全部顯示' : '📄 分頁顯示'}</button>
         </div>
       `;
+
+      if (pagedMode) {
+        document.getElementById('en-prev-page').onclick = () => { if (page > 0) { page--; draw(); } };
+        document.getElementById('en-next-page').onclick = () => { if (page < totalPages - 1) { page++; draw(); } };
+      }
+      document.getElementById('en-toggle-paging').onclick = () => { pagedMode = !pagedMode; page = 0; draw(); };
 
       body.querySelectorAll('.study-card').forEach((card) => {
         card.addEventListener('click', (e) => {
           const chip = e.target.closest('.lang-chip');
           const idx = Number(card.dataset.idx);
-          const item = ENGLISH_ALPHABET_VOCAB[idx];
-
-          const sayText = chip ? chip.dataset.say : `${item.letter[0]}, ${item.word}`;
-          const sayLang = chip ? chip.dataset.lang : 'en';
-          openZoomCard({
-            visualHtml: renderVisual(item, 'zoom-img'),
-            title: `${item.letter} · ${item.word}`,
-            sub: item.yue,
-            defaultText: sayText,
-            defaultLang: sayLang,
-            buttons: [
-              { label: '🔊 EN', say: `${item.letter[0]}, ${item.word}`, lang: 'en', chipClass: 'chip-en' },
-              { label: '粵', say: item.yue, lang: 'yue', chipClass: 'chip-yue' },
-              { label: '普', say: item.cmn, lang: 'cmn', chipClass: 'chip-cmn' },
-            ],
-          });
+          openEnZoom(ENGLISH_ALPHABET_VOCAB, idx, chip?.dataset.say, chip?.dataset.lang);
         });
       });
     } else {
@@ -501,7 +563,31 @@ function renderEnglish() {
 // ==================== 2. CHINESE 23 CHARS + OCT/NOV/DEC UNITS ====================
 function renderChinese() {
   let mode = 'cards';
+  let page = 0;
+  let pagedMode = true;
+  const PAGE_SIZE = 8;
   const ZH_SLOW_RATE = 0.65;
+
+  function openZhZoom(list, idx, overrideSay, overrideLang) {
+    const item = list[idx];
+    const cmnSay = item.ttsCmn || `${item.char}，${item.wordCmn}`;
+    openZoomCard({
+      visualHtml: `<span class="char-big">${item.char}</span><span style="margin-left:16px;display:inline-flex;align-items:center">${renderVisual(item, 'zoom-img')}</span>`,
+      title: item.wordCmn,
+      sub: `廣東話：${item.wordYue}`,
+      defaultText: overrideSay || cmnSay,
+      defaultLang: overrideLang || 'cmn',
+      rateOverride: ZH_SLOW_RATE,
+      kaiti: true,
+      pageLabel: `${idx + 1} / ${list.length}`,
+      onPrev: () => openZhZoom(list, (idx - 1 + list.length) % list.length),
+      onNext: () => openZhZoom(list, (idx + 1) % list.length),
+      buttons: [
+        { label: '🔊 普通話', say: cmnSay, lang: 'cmn', chipClass: 'chip-cmn' },
+        { label: '🔊 廣東話', say: `${item.char}，${item.wordYue}`, lang: 'yue', chipClass: 'chip-yue' },
+      ],
+    });
+  }
 
   function draw() {
     mainEl.innerHTML = `
@@ -519,10 +605,10 @@ function renderChinese() {
         <div id="zh-body"></div>
       </div>
     `;
-    document.getElementById('tab-zh-cards').onclick = () => { mode = 'cards'; draw(); };
-    document.getElementById('tab-zh-oct').onclick = () => { mode = 'oct'; draw(); };
-    document.getElementById('tab-zh-nov').onclick = () => { mode = 'nov'; draw(); };
-    document.getElementById('tab-zh-dec').onclick = () => { mode = 'dec'; draw(); };
+    document.getElementById('tab-zh-cards').onclick = () => { mode = 'cards'; page = 0; draw(); };
+    document.getElementById('tab-zh-oct').onclick = () => { mode = 'oct'; page = 0; draw(); };
+    document.getElementById('tab-zh-nov').onclick = () => { mode = 'nov'; page = 0; draw(); };
+    document.getElementById('tab-zh-dec').onclick = () => { mode = 'dec'; page = 0; draw(); };
     document.getElementById('tab-zh-quiz').onclick = () => { mode = 'quiz'; draw(); };
 
     const body = document.getElementById('zh-body');
@@ -535,17 +621,23 @@ function renderChinese() {
           : mode === 'oct'
           ? CHINESE_OCT_CHARS
           : CHINESE_CHARS;
+
+      const totalPages = Math.ceil(list.length / PAGE_SIZE);
+      if (page >= totalPages) page = 0;
+      const visibleItems = pagedMode ? list.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE) : list;
+      const baseIdx = pagedMode ? page * PAGE_SIZE : 0;
+
       body.innerHTML = `
         <div class="cards-grid">
-          ${list
+          ${visibleItems
             .map(
               (item, i) => `
-            <div class="study-card" data-idx="${i}">
+            <div class="study-card" data-idx="${baseIdx + i}">
               <div class="card-visual">${renderVisual(item, 'card-img-sm')}</div>
               <div class="char-big">${item.char}</div>
               <div class="card-sub-text">${item.wordCmn}（${item.wordYue}）</div>
               <div class="lang-btn-row">
-                <button class="lang-chip chip-cmn" data-say="${item.char}，${item.wordCmn}" data-lang="cmn">🔊 普通話</button>
+                <button class="lang-chip chip-cmn" data-say="${item.ttsCmn || `${item.char}，${item.wordCmn}`}" data-lang="cmn">🔊 普通話</button>
                 <button class="lang-chip chip-yue" data-say="${item.char}，${item.wordYue}" data-lang="yue">廣東話</button>
               </div>
             </div>
@@ -553,27 +645,29 @@ function renderChinese() {
             )
             .join('')}
         </div>
+        <div class="pager-row">
+          ${
+            pagedMode
+              ? `<button class="btn-3d btn-orange btn-sm" id="zh-prev-page" ${page === 0 ? 'disabled style="opacity:0.5"' : ''}>⬅️ 上一頁</button>
+                 <span class="pager-badge">第 ${page + 1} / ${totalPages} 頁</span>
+                 <button class="btn-3d btn-orange btn-sm" id="zh-next-page" ${page >= totalPages - 1 ? 'disabled style="opacity:0.5"' : ''}>下一頁 ➡️</button>`
+              : ''
+          }
+          <button class="btn-3d btn-yellow btn-sm" id="zh-toggle-paging">${pagedMode ? '📖 全部顯示' : '📄 分頁顯示'}</button>
+        </div>
       `;
+
+      if (pagedMode) {
+        document.getElementById('zh-prev-page').onclick = () => { if (page > 0) { page--; draw(); } };
+        document.getElementById('zh-next-page').onclick = () => { if (page < totalPages - 1) { page++; draw(); } };
+      }
+      document.getElementById('zh-toggle-paging').onclick = () => { pagedMode = !pagedMode; page = 0; draw(); };
 
       body.querySelectorAll('.study-card').forEach((card) => {
         card.addEventListener('click', (e) => {
           const chip = e.target.closest('.lang-chip');
-          const item = list[Number(card.dataset.idx)];
-          const sayText = chip ? chip.dataset.say : `${item.char}，${item.wordCmn}`;
-          const sayLang = chip ? chip.dataset.lang : 'cmn';
-          openZoomCard({
-            visualHtml: `<span class="char-big">${item.char}</span><span style="margin-left:16px;display:inline-flex;align-items:center">${renderVisual(item, 'zoom-img')}</span>`,
-            title: item.wordCmn,
-            sub: `廣東話：${item.wordYue}`,
-            defaultText: sayText,
-            defaultLang: sayLang,
-            rateOverride: ZH_SLOW_RATE,
-            kaiti: true,
-            buttons: [
-              { label: '🔊 普通話', say: `${item.char}，${item.wordCmn}`, lang: 'cmn', chipClass: 'chip-cmn' },
-              { label: '🔊 廣東話', say: `${item.char}，${item.wordYue}`, lang: 'yue', chipClass: 'chip-yue' },
-            ],
-          });
+          const idx = Number(card.dataset.idx);
+          openZhZoom(list, idx, chip?.dataset.say, chip?.dataset.lang);
         });
       });
     } else {
@@ -586,7 +680,7 @@ function renderChinese() {
         ],
         total: 12,
         promptFn: (target) => `請找出「${target.char}」字`,
-        speakFn: (target) => speak(`請找出 ${target.char} 字，${target.wordCmn} 的 ${target.char}`, 'cmn', null, ZH_SLOW_RATE),
+        speakFn: (target) => speak(target.ttsCmn ? `請找出「${target.char}」字，${target.ttsCmn}` : `請找出 ${target.char} 字，${target.wordCmn} 的 ${target.char}`, 'cmn', null, ZH_SLOW_RATE),
         optionVisualFn: (opt) => `<div class="char-big">${opt.char}</div><div>${renderVisual(opt, 'card-img-sm')}</div>`,
       });
     }
