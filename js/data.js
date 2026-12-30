@@ -1,20 +1,20 @@
 // Complete York Educational Institute K1 First Term Assessment Syllabus Data
 
 export const ENGLISH_ALPHABET_VOCAB = [
-  { letter: 'Aa', phonics: '/æ/', word: 'apple', emoji: '🍎', animKey: 'apple', yue: '蘋果', cmn: '蘋果', sentenceEn: 'I eat a sweet red apple!', sentenceYue: '我食一個香甜紅蘋果！' },
-  { letter: 'Bb', phonics: '/b/', word: 'boy', emoji: '👦', animKey: 'boy', yue: '男仔', cmn: '男孩', sentenceEn: 'The happy boy waves hello!', sentenceYue: '開心嘅男仔揮手打招呼！' },
-  { letter: 'Cc', phonics: '/k/', word: 'cat', emoji: '🐱', animKey: 'cat', yue: '貓咪', cmn: '小貓', sentenceEn: 'The cute cat says meow!', sentenceYue: '可愛貓咪喵喵叫！' },
-  { letter: 'Dd', phonics: '/d/', word: 'dog', emoji: '🐶', animKey: 'dog', yue: '小狗', cmn: '小狗', sentenceEn: 'The puppy dog says woof!', sentenceYue: '小狗汪汪叫！' },
-  { letter: 'Ee', phonics: '/e/', word: 'egg', emoji: '🥚', animKey: 'egg', yue: '雞蛋', cmn: '雞蛋', sentenceEn: 'I eat an egg for breakfast!', sentenceYue: '早餐食一隻雞蛋！' },
-  { letter: 'Ff', phonics: '/f/', word: 'fish', emoji: '🐟', animKey: 'fish', yue: '魚仔', cmn: '小魚', sentenceEn: 'The little fish swims in water!', sentenceYue: '魚仔喺水入面游嚟游去！' },
-  { letter: 'Gg', phonics: '/g/', word: 'girl', emoji: '👧', animKey: 'girl', yue: '女仔', cmn: '女孩', sentenceEn: 'The smiling girl has star clips!', sentenceYue: '微笑嘅女仔戴住星星髮夾！' },
-  { letter: 'Hh', phonics: '/h/', word: 'hand', emoji: '✋', animKey: 'hand', yue: '手仔', cmn: '小手', sentenceEn: 'Clap your two little hands!', sentenceYue: '拍拍你兩隻小手！' },
-  { letter: 'Ii', phonics: '/aɪ/', word: 'ice-cream', emoji: '🍦', animKey: 'ice-cream', yue: '雪糕', cmn: '冰淇淋', sentenceEn: 'Ice-cream is cold and yummy!', sentenceYue: '雪糕凍冰冰又好味！' },
-  { letter: 'Jj', phonics: '/dʒ/', word: 'jam', emoji: '🍓', animKey: 'jam', yue: '果醬', cmn: '果醬', sentenceEn: 'Spread strawberry jam on bread!', sentenceYue: '將士多啤梨果醬搽落麵包！' },
-  { letter: 'Kk', phonics: '/k/', word: 'key', emoji: '🔑', animKey: 'key', yue: '鎖匙', cmn: '鑰匙', sentenceEn: 'Turn the golden key to open!', sentenceYue: '轉一轉鎖匙開門！' },
-  { letter: 'Ll', phonics: '/l/', word: 'lamb', emoji: '🐑', animKey: 'lamb', yue: '羊咩', cmn: '小羊', sentenceEn: 'The fluffy lamb says baa!', sentenceYue: '毛茸茸嘅小羊咩咩叫！' },
-  { letter: 'Mm', phonics: '/m/', word: 'milk', emoji: '🥛', animKey: 'milk', yue: '牛奶', cmn: '牛奶', sentenceEn: 'Drink milk to grow strong!', sentenceYue: '飲牛奶快高長大！' },
-  { letter: 'Nn', phonics: '/n/', word: 'nose', emoji: '👃', animKey: 'nose', yue: '鼻仔', cmn: '鼻子', sentenceEn: 'Touch your cute little nose!', sentenceYue: '摸下你個可愛鼻仔！' },
+  { letter: 'Aa', phonics: '/æ/', phonicsSay: 'ah, ah, apple', word: 'apple', emoji: '🍎', animKey: 'apple', yue: '蘋果', cmn: '蘋果', sentenceEn: 'I eat a sweet red apple!', sentenceYue: '我食一個香甜紅蘋果！' },
+  { letter: 'Bb', phonics: '/b/', phonicsSay: 'buh, buh, boy', word: 'boy', emoji: '👦', animKey: 'boy', yue: '男仔', cmn: '男孩', sentenceEn: 'The happy boy waves hello!', sentenceYue: '開心嘅男仔揮手打招呼！' },
+  { letter: 'Cc', phonics: '/k/', phonicsSay: 'kuh, kuh, cat', word: 'cat', emoji: '🐱', animKey: 'cat', yue: '貓咪', cmn: '小貓', sentenceEn: 'The cute cat says meow!', sentenceYue: '可愛貓咪喵喵叫！' },
+  { letter: 'Dd', phonics: '/d/', phonicsSay: 'duh, duh, dog', word: 'dog', emoji: '🐶', animKey: 'dog', yue: '小狗', cmn: '小狗', sentenceEn: 'The puppy dog says woof!', sentenceYue: '小狗汪汪叫！' },
+  { letter: 'Ee', phonics: '/e/', phonicsSay: 'eh, eh, egg', word: 'egg', emoji: '🥚', animKey: 'egg', yue: '雞蛋', cmn: '雞蛋', sentenceEn: 'I eat an egg for breakfast!', sentenceYue: '早餐食一隻雞蛋！' },
+  { letter: 'Ff', phonics: '/f/', phonicsSay: 'fff, fff, fish', word: 'fish', emoji: '🐟', animKey: 'fish', yue: '魚仔', cmn: '小魚', sentenceEn: 'The little fish swims in water!', sentenceYue: '魚仔喺水入面游嚟游去！' },
+  { letter: 'Gg', phonics: '/g/', phonicsSay: 'guh, guh, girl', word: 'girl', emoji: '👧', animKey: 'girl', yue: '女仔', cmn: '女孩', sentenceEn: 'The smiling girl has star clips!', sentenceYue: '微笑嘅女仔戴住星星髮夾！' },
+  { letter: 'Hh', phonics: '/h/', phonicsSay: 'huh, huh, hand', word: 'hand', emoji: '✋', animKey: 'hand', yue: '手仔', cmn: '小手', sentenceEn: 'Clap your two little hands!', sentenceYue: '拍拍你兩隻小手！' },
+  { letter: 'Ii', phonics: '/aɪ/', phonicsSay: 'eye, eye, ice-cream', word: 'ice-cream', emoji: '🍦', animKey: 'ice-cream', yue: '雪糕', cmn: '冰淇淋', sentenceEn: 'Ice-cream is cold and yummy!', sentenceYue: '雪糕凍冰冰又好味！' },
+  { letter: 'Jj', phonics: '/dʒ/', phonicsSay: 'juh, juh, jam', word: 'jam', emoji: '🍓', animKey: 'jam', yue: '果醬', cmn: '果醬', sentenceEn: 'Spread strawberry jam on bread!', sentenceYue: '將士多啤梨果醬搽落麵包！' },
+  { letter: 'Kk', phonics: '/k/', phonicsSay: 'kuh, kuh, key', word: 'key', emoji: '🔑', animKey: 'key', yue: '鎖匙', cmn: '鑰匙', sentenceEn: 'Turn the golden key to open!', sentenceYue: '轉一轉鎖匙開門！' },
+  { letter: 'Ll', phonics: '/l/', phonicsSay: 'lll, lll, lamb', word: 'lamb', emoji: '🐑', animKey: 'lamb', yue: '羊咩', cmn: '小羊', sentenceEn: 'The fluffy lamb says baa!', sentenceYue: '毛茸茸嘅小羊咩咩叫！' },
+  { letter: 'Mm', phonics: '/m/', phonicsSay: 'mmm, mmm, milk', word: 'milk', emoji: '🥛', animKey: 'milk', yue: '牛奶', cmn: '牛奶', sentenceEn: 'Drink milk to grow strong!', sentenceYue: '飲牛奶快高長大！' },
+  { letter: 'Nn', phonics: '/n/', phonicsSay: 'nnn, nnn, nose', word: 'nose', emoji: '👃', animKey: 'nose', yue: '鼻仔', cmn: '鼻子', sentenceEn: 'Touch your cute little nose!', sentenceYue: '摸下你個可愛鼻仔！' },
 ];
 
 export const ENGLISH_TOPICS = [
