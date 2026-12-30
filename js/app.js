@@ -434,6 +434,7 @@ function renderEnglish() {
       onNext: () => openEnZoom(list, (idx + 1) % list.length),
       buttons: [
         { label: '🔊 EN', say: defaultEn, lang: 'en', chipClass: 'chip-en' },
+        ...(item.phonicsSay ? [{ label: `🔤 Phonics ${item.phonics}`, say: item.phonicsSay, lang: 'en', chipClass: 'chip-phonics' }] : []),
         ...(item.sentenceEn ? [{ label: '💬 例句', say: item.sentenceEn, lang: 'en', chipClass: 'chip-sentence' }] : []),
         { label: '粵', say: item.yue, lang: 'yue', chipClass: 'chip-yue' },
         { label: '普', say: item.cmn, lang: 'cmn', chipClass: 'chip-cmn' },
@@ -516,12 +517,13 @@ function renderEnglish() {
               <div class="card-visual">${renderVisual(item)}</div>
               <div class="card-main-text">${item.letter} · ${item.word}</div>
               <div>
-                ${item.phonics ? `<span class="card-badge-pill">${item.phonics}</span>` : ''}
+                ${item.phonics ? `<button class="lang-chip chip-phonics" data-say="${item.phonicsSay}" data-lang="en" title="聽 Phonics 發音">🔊 ${item.phonics}</button>` : ''}
                 <span class="card-sub-text" style="margin-left:4px">${item.yue}</span>
               </div>
               ${item.sentenceEn ? `<div class="card-sentence">${item.sentenceEn}</div>` : ''}
               <div class="lang-btn-row">
                 <button class="lang-chip chip-en" data-say="${item.letter[0]}, ${item.word}" data-lang="en">🔊 EN</button>
+                ${item.phonicsSay ? `<button class="lang-chip chip-phonics" data-say="${item.phonicsSay}" data-lang="en">Phonics</button>` : ''}
                 ${item.sentenceEn ? `<button class="lang-chip chip-sentence" data-say="${item.sentenceEn}" data-lang="en">💬</button>` : ''}
                 <button class="lang-chip chip-yue" data-say="${item.yue}" data-lang="yue">粵</button>
                 <button class="lang-chip chip-cmn" data-say="${item.cmn}" data-lang="cmn">普</button>
