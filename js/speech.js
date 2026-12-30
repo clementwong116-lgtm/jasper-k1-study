@@ -141,9 +141,9 @@ export function scoreVoice(v, langKey) {
     if (/HiuGaai|HiuMaan|WanLung|Sinji|Sin-Ji/i.test(name)) score += 35;
     if (/zh[-_]HK|yue/i.test(lang)) score += 15;
   } else if (langKey === 'cmn') {
-    if (/Xiaoxiao|Xiaoyi|Yunxi|Lili|Tingting|Ting-Ting|Meijia/i.test(name)) score += 35;
-    if (/zh[-_]CN/i.test(lang)) score += 15;
-    else if (/zh[-_]TW/i.test(lang)) score += 10;
+    if (/Xiaoxiao|Xiaoyi|Yunxi|Lili|Tingting|Ting-Ting/i.test(name)) score += 35;
+    if (/zh[-_]CN/i.test(lang)) score += 50;
+    else if (/zh[-_]TW/i.test(lang)) score += 5;
   }
 
   return score;
@@ -209,6 +209,65 @@ export function setSpeechRate(rate) {
   state.rate = Number(rate) || 0.85;
 }
 
+// Convert Traditional Chinese characters & polyphones to unambiguous Simplified Chinese
+// for zh-CN Putonghua speech synthesis (UI display remains 100% Traditional Chinese).
+const CMN_WORD_FIXES = [
+  ['餅乾', '饼干'],
+  ['麵包', '面包'],
+  ['老師好', '老师好'],
+  ['早上好', '早上好'],
+  ['再見', '再见'],
+  ['媽媽', '妈妈'],
+  ['爸爸', '爸爸'],
+  ['哥哥', '哥哥'],
+  ['耳朵', '耳朵'],
+  ['鼻子', '鼻子'],
+  ['嘴巴', '嘴巴'],
+  ['蛋糕', '蛋糕'],
+  ['什麼', '什么'],
+  ['那麼', '那么'],
+  ['這麼', '这么'],
+  ['頭髮', '头发'],
+  ['發聲', '发声'],
+  ['快樂', '快乐'],
+  ['音樂', '音乐'],
+  ['睡覺', '睡觉'],
+  ['長方形', '长方形'],
+  ['大腳怪獸卡車', '大脚怪兽卡车'],
+  ['巨輪越野車', '巨轮越野车'],
+];
+
+const TRAD_TO_SIMP_MAP = {
+  蘋: '苹', 貓: '猫', 雞: '鸡', 魚: '鱼', 醬: '酱', 鑰: '钥', 馬: '马', 鳥: '鸟',
+  鴨: '鸭', 麵: '面', 頭: '頭'.replace('頭', '头'), 腳: '脚', 齒: '齿', 雲: '云',
+  石: '石', 頭: '头', 們: '们', 陽: '阳', 藍: '蓝', 蟲: '虫', 寫: '写', 隻: '只',
+  熱: '热', 騰: '腾', 農: '农', 樹: '树', 圓: '圆', 長: '长', 紅: '红', 黃: '黄',
+  綠: '绿', 藍: '蓝', 師: '师', 學: '学', 幫: '帮', 寶: '宝', 點: '点', 聖: '圣',
+  誕: '诞', 節: '节', 見: '见', 媽: '妈', 餅: '饼', 乾: '干', 愛: '爱', 親: '亲',
+  動: '动', 體: '体', 認: '认', 識: '识', 聽: '听', 讀: '读', 說: '说', 話: '话',
+  請: '请', 這: '这', 個: '个', 邊: '边', 找: '找', 過: '过', 進: '进', 來: '来',
+  裡: '里', 兩: '两', 國: '国', 語: '语', 園: '园', 樂: '乐', 歡: '欢', 飛: '飞',
+  機: '机', 車: '车', 輪: '轮', 獸: '兽', 警: '警', 消: '消', 防: '防', 護: '护',
+  攪: '搅', 拌: '拌', 挖: '挖', 掘: '掘', 畫: '画', 筆: '笔', 顏: '颜', 紙: '纸',
+  開: '开', 關: '关', 門: '门', 窗: '窗', 燈: '灯', 鐘: '钟', 錶: '表', 傘: '伞',
+  書: '书', 報: '报', 紙: '纸', 電: '电', 腦: '脑', 視: '视', 網: '网', 頁: '页',
+  臉: '脸', 刷: '刷', 歌: '歌', 運: '运', 動: '动', 問: '问', 題: '题', 對: '对',
+  錯: '错', 萬: '万', 歲: '岁', 氣: '气', 溫: '温', 習: '习', 準: '准', 備: '备',
+  給: '给', 讓: '让', 從: '从', 經: '经', 過: '过', 還: '还', 沒: '没', 嗎: '吗',
+  呢: '呢', 吧: '吧', 啊: '啊', 喔: '哦', 呀: '呀', 係: '系', 嘅: '的', 啲: '点',
+};
+
+function normalizeCmnSpeech(text) {
+  let out = text;
+  for (const [trad, simp] of CMN_WORD_FIXES) {
+    out = out.split(trad).join(simp);
+  }
+  return out
+    .split('')
+    .map((ch) => TRAD_TO_SIMP_MAP[ch] || ch)
+    .join('');
+}
+
 /**
  * Speak text in 'en' (English), 'yue' (Cantonese zh-HK), or 'cmn' (Mandarin zh-CN)
  */
@@ -219,7 +278,8 @@ export function speak(text, langKey = 'en', onEnd, rateOverride = null) {
   }
 
   window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(text);
+  const spokenText = langKey === 'cmn' ? normalizeCmnSpeech(text) : text;
+  const utter = new SpeechSynthesisUtterance(spokenText);
 
   const langFallback = {
     en: 'en-GB',
