@@ -826,6 +826,41 @@ textarea {
   margin-top: 4px;
 }
 
+.zoom-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.zoom-page-badge {
+  font-weight: 700;
+  color: var(--text-dark);
+  background: #FFF3CD;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+}
+
+.pager-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+.pager-badge {
+  font-weight: 700;
+  font-size: 1.02rem;
+  background: #FFFFFF;
+  border: 2px solid #E8E2D0;
+  padding: 7px 16px;
+  border-radius: 999px;
+}
+
 @keyframes fadeInBg {
   from { opacity: 0; }
   to { opacity: 1; }
