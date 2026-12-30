@@ -405,6 +405,10 @@ textarea {
   background: var(--purple-dark);
 }
 
+.chip-phonics {
+  background: var(--teal-dark);
+}
+
 .study-card:hover {
   transform: translateY(-3px);
   border-color: var(--blue);
