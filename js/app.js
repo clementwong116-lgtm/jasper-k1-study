@@ -422,10 +422,11 @@ function renderEnglish() {
     const item = list[idx];
     const titleText = item.letter ? `${item.letter} · ${item.word}` : item.word;
     const defaultEn = item.letter ? `${item.letter[0]}, ${item.word}` : item.word;
+    const subParts = [item.phonics, item.yue, item.sentenceEn].filter(Boolean);
     openZoomCard({
       visualHtml: renderVisual(item, 'zoom-img'),
       title: titleText,
-      sub: item.yue,
+      sub: subParts.join(' · '),
       defaultText: overrideSay || defaultEn,
       defaultLang: overrideLang || 'en',
       pageLabel: `${idx + 1} / ${list.length}`,
@@ -433,6 +434,7 @@ function renderEnglish() {
       onNext: () => openEnZoom(list, (idx + 1) % list.length),
       buttons: [
         { label: '🔊 EN', say: defaultEn, lang: 'en', chipClass: 'chip-en' },
+        ...(item.sentenceEn ? [{ label: '💬 例句', say: item.sentenceEn, lang: 'en', chipClass: 'chip-sentence' }] : []),
         { label: '粵', say: item.yue, lang: 'yue', chipClass: 'chip-yue' },
         { label: '普', say: item.cmn, lang: 'cmn', chipClass: 'chip-cmn' },
       ],
@@ -472,8 +474,10 @@ function renderEnglish() {
               <div class="card-visual">${renderVisual(item)}</div>
               <div class="card-main-text">${item.word}</div>
               <div class="card-sub-text">${item.yue}</div>
+              ${item.sentenceEn ? `<div class="card-sentence">${item.sentenceEn}</div>` : ''}
               <div class="lang-btn-row">
                 <button class="lang-chip chip-en" data-say="${item.word}" data-lang="en">🔊 EN</button>
+                ${item.sentenceEn ? `<button class="lang-chip chip-sentence" data-say="${item.sentenceEn}" data-lang="en">💬</button>` : ''}
                 <button class="lang-chip chip-yue" data-say="${item.yue}" data-lang="yue">粵</button>
                 <button class="lang-chip chip-cmn" data-say="${item.cmn}" data-lang="cmn">普</button>
               </div>
@@ -511,9 +515,14 @@ function renderEnglish() {
             <div class="study-card" data-idx="${baseIdx + i}">
               <div class="card-visual">${renderVisual(item)}</div>
               <div class="card-main-text">${item.letter} · ${item.word}</div>
-              <div class="card-sub-text">${item.yue}</div>
+              <div>
+                ${item.phonics ? `<span class="card-badge-pill">${item.phonics}</span>` : ''}
+                <span class="card-sub-text" style="margin-left:4px">${item.yue}</span>
+              </div>
+              ${item.sentenceEn ? `<div class="card-sentence">${item.sentenceEn}</div>` : ''}
               <div class="lang-btn-row">
                 <button class="lang-chip chip-en" data-say="${item.letter[0]}, ${item.word}" data-lang="en">🔊 EN</button>
+                ${item.sentenceEn ? `<button class="lang-chip chip-sentence" data-say="${item.sentenceEn}" data-lang="en">💬</button>` : ''}
                 <button class="lang-chip chip-yue" data-say="${item.yue}" data-lang="yue">粵</button>
                 <button class="lang-chip chip-cmn" data-say="${item.cmn}" data-lang="cmn">普</button>
               </div>
@@ -572,9 +581,9 @@ function renderChinese() {
     const item = list[idx];
     const cmnSay = item.ttsCmn || `${item.char}，${item.wordCmn}`;
     openZoomCard({
-      visualHtml: `<span class="char-big">${item.char}</span><span style="margin-left:16px;display:inline-flex;align-items:center">${renderVisual(item, 'zoom-img')}</span>`,
-      title: item.wordCmn,
-      sub: `廣東話：${item.wordYue}`,
+      visualHtml: `<span class="char-big">${item.char}</span><span style="margin-left:18px;display:inline-flex;align-items:center">${renderVisual(item, 'zoom-img')}</span>`,
+      title: `${item.words || item.wordCmn}（${item.pinyin || ''}）`,
+      sub: `廣東話：${item.wordYue}${item.sentenceCmn ? ` · ${item.sentenceCmn}` : ''}`,
       defaultText: overrideSay || cmnSay,
       defaultLang: overrideLang || 'cmn',
       rateOverride: ZH_SLOW_RATE,
@@ -584,6 +593,7 @@ function renderChinese() {
       onNext: () => openZhZoom(list, (idx + 1) % list.length),
       buttons: [
         { label: '🔊 普通話', say: cmnSay, lang: 'cmn', chipClass: 'chip-cmn' },
+        ...(item.sentenceCmn ? [{ label: '💬 聽句子', say: item.sentenceCmn, lang: 'cmn', chipClass: 'chip-sentence' }] : []),
         { label: '🔊 廣東話', say: `${item.char}，${item.wordYue}`, lang: 'yue', chipClass: 'chip-yue' },
       ],
     });
@@ -634,10 +644,15 @@ function renderChinese() {
               (item, i) => `
             <div class="study-card" data-idx="${baseIdx + i}">
               <div class="card-visual">${renderVisual(item, 'card-img-sm')}</div>
-              <div class="char-big">${item.char}</div>
-              <div class="card-sub-text">${item.wordCmn}（${item.wordYue}）</div>
+              <div style="display:flex;align-items:center;gap:8px;justify-content:center">
+                <div class="char-big">${item.char}</div>
+                ${item.pinyin ? `<span class="card-badge-pill">${item.pinyin}</span>` : ''}
+              </div>
+              <div class="card-sub-text">${item.words || item.wordCmn}（${item.wordYue}）</div>
+              ${item.sentenceCmn ? `<div class="card-sentence">${item.sentenceCmn}</div>` : ''}
               <div class="lang-btn-row">
                 <button class="lang-chip chip-cmn" data-say="${item.ttsCmn || `${item.char}，${item.wordCmn}`}" data-lang="cmn">🔊 普通話</button>
+                ${item.sentenceCmn ? `<button class="lang-chip chip-sentence" data-say="${item.sentenceCmn}" data-lang="cmn">💬</button>` : ''}
                 <button class="lang-chip chip-yue" data-say="${item.char}，${item.wordYue}" data-lang="yue">廣東話</button>
               </div>
             </div>
